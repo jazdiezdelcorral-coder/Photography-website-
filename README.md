@@ -3,9 +3,9 @@ My photography website: my photos, my photo walks in Kolkata & Shantiniketan, my
 
 ## How the site is laid out
 ```
-Home              → name (tap it: "Who's this?"), then the exhibitions (main photo, words,
+Home              → name (tap it: "Who's this?"), then the collections (main photo, words,
 │                   small photos: tap one for full screen), Photo Walks / Portfolio / Shop, "Aúpa's letter"
-├── Exhibitions   → the same exhibitions (Trains, Slow Shutter, Streets of Kolkata; Taxis and
+├── Collections   → the same collections (Trains, Slow Shutter, Streets of Kolkata; Taxis and
 │                   Shantiniketan hidden until they have real photos)
 │                   └── each opens its own page: a photo wall (hover to zoom, click for full screen,
 │                       Story button when a photo has a story), with its own background
@@ -16,13 +16,13 @@ Home              → name (tap it: "Who's this?"), then the exhibitions (main p
 ```
 
 ## What to edit
-- **`data.js`**: almost everything: your name, tagline, contact details (`SITE`), the letter (`SITE.newsletter`), and the exhibitions and their photos (`ALBUMS`).
-  - New exhibition: copy an exhibition block, give it a new `id` (lowercase, dashes), `title`, `when` (e.g. "October – November 2025") and `description`. `cover` picks the main photo; `hidden: true` keeps it off the site.
-  - Exhibition background (on its own page): `theme: "taxi" | "train" | "slow-shutter" | "red-earth"` (leave out for black & gold). Train exhibitions also take `board:` text.
+- **`data.js`**: almost everything: your name, tagline, contact details (`SITE`), the letter (`SITE.newsletter`), and the collections and their photos (`ALBUMS`).
+  - New collection: copy an collection block, give it a new `id` (lowercase, dashes), `title`, `when` (e.g. "October – November 2025") and `description`. `cover` picks the main photo; `hidden: true` keeps it off the site.
+  - Collection background (on its own page): `theme: "taxi" | "train" | "slow-shutter" | "red-earth"` (leave out for black & gold). Train collections also take `board:` text.
   - New photo: put it in `images/` (resized, hidden data removed), then add `{ src: "images/file.jpg", w: …, h: …, ... }`.
   - `story:` adds a Story view; `private: true` keeps a photo off the site.
   - **Rule:** no children's faces without a parent's OK, no private homes, nothing that shows where you live.
-- **`styles.css`**: colours (dark and light at the top; exhibition backgrounds under "ALBUM BACKGROUNDS").
+- **`styles.css`**: colours (dark and light at the top; collection backgrounds under "ALBUM BACKGROUNDS").
 
 ## Before every publish
 Run `python3 tools/check-site.py`. It fails if a photo still has hidden data (like GPS), a file is missing, or a page loads something from an unknown website. It warns about placeholders still in. See `MAINTENANCE.md` for the monthly and yearly checklist.

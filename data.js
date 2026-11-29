@@ -26,13 +26,13 @@ const SITE = {
   },
 };
 
-// ---------- EXHIBITIONS (home page + Exhibitions page) ----------
-// Each exhibition shows on the home page as: one big main photo ("cover"), the title, the time period
+// ---------- COLLECTIONS (home page + Collections page) ----------
+// Each collection shows on the home page as: one big main photo ("cover"), the title, the time period
 // ("when") and your words ("description"), with a row of small photos underneath.
 //   when:        "October – November 2025", or a range of years like "2022 – 2026"
 //   description: a few lines about it. Leave "" for none yet.
-//   hidden: true keeps a whole exhibition off the site (e.g. until it has real photos).
-// Each exhibition can also have its own background on its own page ("theme"):
+//   hidden: true keeps a whole collection off the site (e.g. until it has real photos).
+// Each collection can also have its own background on its own page ("theme"):
 //   "taxi"          Kolkata taxi yellow with a red stripe
 //   "train"         Indian Railways coach: beige with red stripes + a destination board
 //   "slow-shutter"  dark, with soft drifting light trails
