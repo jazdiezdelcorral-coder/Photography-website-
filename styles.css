@@ -166,12 +166,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .soon { display: inline-block; margin-top: 2rem; padding: .4rem 1rem; border: 1px dashed var(--muted); color: var(--muted); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
 
 
-/* Exhibitions (home page + Exhibitions page): the main photo at its own shape on the left,
+/* Collections (home page + Collections page): the main photo on the left,
    the words on the right, and a row of very small photos under the words */
+/* the collections sit wide and to the left, lined up with "Aúpa" in the menu */
+.expo-section, .page-head.wide { max-width: 1600px; }
 .expos { display: grid; gap: 7rem; }
-.expo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4.5rem; align-items: center; }
-/* main photos are always square, so every exhibition matches */
-.expo-main { justify-self: end; display: block; width: min(100%, 60vh); aspect-ratio: 1; overflow: hidden; background: var(--surface); }
+.expo { display: grid; grid-template-columns: min(34vw, 62vh, 540px) minmax(0, 1fr); gap: 2rem 4.5rem; align-items: center; }
+/* main photos are always square, so every collection matches */
+.expo-main { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--surface); }
 .expo-main img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
 .expo-main:hover img { opacity: .88; }
 .expo-text .eyebrow { margin-bottom: .6rem; }
@@ -181,7 +183,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .expo-desc { color: var(--fg); font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; margin-top: 1.25rem; max-width: 46ch; }
 /* the small photos: a hint of the colours; tap one to see it full screen */
 .expo-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1.75rem; }
-.expo-thumb { width: 34px; height: 34px; padding: 0; border: 0; background: var(--surface); cursor: zoom-in; outline: 1px solid transparent; outline-offset: 2px; transition: outline-color .2s, transform .2s; }
+.expo-thumb { width: 42px; height: 42px; padding: 0; border: 0; background: var(--surface); cursor: zoom-in; outline: 1px solid transparent; outline-offset: 2px; transition: outline-color .2s, transform .2s; }
 .expo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .expo-thumb:hover, .expo-thumb:focus-visible { outline-color: var(--accent); transform: translateY(-2px); }
 .expo-more { display: inline-block; margin-top: 1.5rem; color: var(--accent); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; }
@@ -194,22 +196,28 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .wall::after { content: ""; flex-grow: 999999; }           /* stops the last row stretching */
 .wall figure {
   --r: 1.5; position: relative; flex-grow: calc(var(--r) * 100); flex-basis: calc(var(--r) * var(--row));
-  cursor: zoom-in; background: var(--surface); opacity: 0;
-  transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s, box-shadow .35s;
+  cursor: zoom-in; background: var(--surface); opacity: 0; transition: opacity .35s;
 }
 .wall figure.ready { opacity: 1; }
 .wall figure i { display: block; padding-bottom: calc(100% / var(--r)); }
 .wall img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.wall figcaption {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem .6rem .45rem; font-size: .7rem; color: #fff;
-  background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .25s; pointer-events: none;
+/* Peek: rest the mouse on a photo and it fills the screen (computers only; set up in script.js) */
+.peek {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
+  background: rgba(8,8,8,.92); opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s .22s;
 }
-/* Hover zoom — only on devices with a real mouse */
-@media (hover: hover) and (pointer: fine) {
-  .wall figure.zoom { transform: scale(var(--z, 1.6)); z-index: 5; box-shadow: 0 20px 60px rgba(0,0,0,.8); transition-delay: .08s; }
-  .wall figure.zoom figcaption { opacity: 1; }
-  .wall.zooming figure.ready:not(.zoom) { opacity: .3; }
+.peek.on { opacity: 1; visibility: visible; transition: opacity .22s ease; }
+.peek-img {
+  max-width: calc(100vw - 6rem); max-height: calc(100vh - 7rem); width: auto; height: auto; object-fit: contain;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6); transform: scale(.985); transition: transform .35s cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
 }
+.peek.on .peek-img { transform: scale(1); }
+/* a tiny row along the bottom shows which photo of the collection this is */
+.peek-film { position: absolute; left: 0; right: 0; bottom: 1.1rem; display: flex; justify-content: center; gap: 4px; }
+.peek-film img { width: 22px; height: 22px; object-fit: cover; opacity: .35; outline: 1px solid transparent; outline-offset: 1px; }
+.peek-film img.on { opacity: 1; outline-color: #d8b46a; }
+@media (prefers-reduced-motion: reduce) { .peek, .peek.on, .peek-img { transition: none; } }
 .wall figure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .album-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; }
 .album-nav a:hover { color: var(--accent); }
@@ -224,6 +232,7 @@ body { transition: background-color .4s; }
 .album-bg, .livery, .board[hidden] { display: none; }
 .livery { margin-top: 2.5rem; }
 .livery + .section { padding-top: 3rem; }
+.album-page .livery { margin-top: calc(var(--hh, 84px) + 1.5rem); }
 .livery span { display: block; }
 
 /* Taxi: Kolkata yellow, red stripe */
@@ -279,10 +288,6 @@ body[data-album="red-earth"] .livery span:first-child { height: 6px; background:
 
 /* Photos on the light backgrounds get a soft edge so they don't melt into it */
 body[data-album="taxi"] .wall figure, body[data-album="train"] .wall figure { box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-@media (hover: hover) and (pointer: fine) {
-  body[data-album="taxi"] .wall.zooming figure.ready:not(.zoom),
-  body[data-album="train"] .wall.zooming figure.ready:not(.zoom) { opacity: .45; }
-}
 
 
 /* Album switcher strip: sticks under the menu while you scroll an album */
@@ -319,7 +324,30 @@ body[data-album="taxi"] .wall figure, body[data-album="train"] .wall figure { bo
 }
 .bar-arrow.prev { left: 0; background: linear-gradient(90deg, var(--bg) 40%, transparent); text-align: left; padding-left: .6rem; }
 .bar-arrow.next { right: 0; background: linear-gradient(270deg, var(--bg) 40%, transparent); text-align: right; padding-right: .6rem; }
-.album-bar + .section { padding-top: 2.5rem; }
+
+/* A collection's own page: main photo and details on the left (they stay in view),
+   every photo on the right taking most of the space */
+.collection {
+  display: grid; grid-template-columns: minmax(240px, 26%) minmax(0, 1fr); gap: 3.5rem; align-items: start;
+  max-width: 1600px; margin: 0 auto; padding: calc(var(--hh, 84px) + 2.5rem) 2rem 5rem;
+}
+/* when the coloured stripe shows (train, taxi, red earth), the stripe already makes the gap under the menu */
+body[data-album="train"] .collection, body[data-album="taxi"] .collection, body[data-album="red-earth"] .collection { padding-top: 2.5rem; }
+.collection-side { position: sticky; top: calc(var(--hh, 84px) + 1.5rem); }
+.collection-cover { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--surface); margin-bottom: 1.5rem; }
+.collection-side h1 { font-size: clamp(2.4rem, 3.6vw, 3.6rem); line-height: 1.05; margin: .4rem 0 .8rem; }
+.collection-side .meta { letter-spacing: .15em; text-transform: uppercase; font-size: .78rem; }
+.collection-side .lede { margin-top: 1.25rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; }
+.collection-side .lede[hidden] { display: none; }
+.collection-photos .album-bar { margin-top: 0; margin-bottom: 1.5rem; }
+.collection-photos .bar-track { max-width: none; padding: .6rem 0; }
+@media (max-width: 1000px) {
+  .collection { display: block; padding: calc(var(--hh, 60px) + 2rem) 1rem 4rem; }
+  .collection-side { position: static; }
+  .collection-cover { display: none; } /* on smaller screens the photos come straight after the title */
+  .collection-photos .album-bar { margin: 1.75rem -1rem 1.25rem; }
+  .collection-photos .bar-track { padding-inline: 1rem; }
+}
 
 /* ---------- Forms ---------- */
 .contact-form { display: grid; gap: 1.25rem; max-width: 720px; }
@@ -452,7 +480,6 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .about-pop h2 { font-size: 2.4rem; }
   .expos { gap: 4.5rem; }
   .expo { grid-template-columns: 1fr; gap: 1.5rem; }
-  .expo-main { justify-self: start; }
   .expo-main { width: min(100%, 52vh); }
   .expo-desc { font-size: 1.1rem; }
   .expo-thumb { width: 36px; height: 36px; }
