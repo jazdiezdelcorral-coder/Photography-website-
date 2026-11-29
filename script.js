@@ -167,8 +167,54 @@ function storyHtml(p, fallbackTitle) {
 // Rows of photos that each keep their own shape. With a mouse: hovering zooms a photo,
 // sized and anchored so it always stays fully on screen. On touch: tap opens full screen.
 const canHover = matchMedia("(hover: hover) and (pointer: fine)");
-let wallUnzoom = () => {};
-window.addEventListener("scroll", () => wallUnzoom(), { passive: true });
+
+// ---------- Peek (computers with a mouse only) ----------
+// Rest the mouse on a photo for about a second and it fills the screen, photo only (no settings).
+// Slide to the next photo and it switches straight away; move off and it goes. Clicking still opens
+// the full-screen view with the settings. Nothing happens on phones and tablets.
+const PEEK_DELAY = 900; // milliseconds the mouse has to rest before the photo opens
+const peek = (() => {
+  if (!canHover.matches) return null;
+  const el = document.createElement("div");
+  el.className = "peek";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<img class="peek-img" alt=""><div class="peek-film"></div>`;
+  document.body.append(el);
+  const img = $(".peek-img", el), film = $(".peek-film", el);
+  let timer = 0, closer = 0, list = null, shown = -1, token = 0;
+
+  function show(srcs, i) {
+    const t = ++token;
+    if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(src)}" alt="">`).join(""); }
+    shown = i;
+    [...film.children].forEach((f, j) => f.classList.toggle("on", j === i));
+    const next = new Image();
+    next.src = srcs[i];
+    // decode before showing, so the switch is instant and never stutters
+    (next.decode ? next.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      if (t !== token) return;
+      img.src = srcs[i];
+      el.classList.add("on");
+    });
+  }
+  function hide() { clearTimeout(timer); token++; shown = -1; el.classList.remove("on"); }
+
+  // items: the elements to watch; srcs: the photo for each (same order)
+  function attach(items, srcs) {
+    items.forEach((item, i) => {
+      item.addEventListener("mouseenter", () => {
+        clearTimeout(closer); clearTimeout(timer);
+        if (el.classList.contains("on")) show(srcs, i);              // already open: switch now
+        else timer = setTimeout(() => show(srcs, i), PEEK_DELAY);   // otherwise wait a moment
+      });
+      item.addEventListener("mouseleave", () => { clearTimeout(timer); closer = setTimeout(hide, 140); });
+      item.addEventListener("click", hide);
+    });
+  }
+  window.addEventListener("scroll", () => shown >= 0 && hide(), { passive: true });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  return { attach, hide };
+})();
 
 // A photo's shape (width ÷ height) before it loads, so the wall doesn't jump while photos arrive:
 // from w/h in data.js, or from the size in a placeholder's address; otherwise a guess, fixed on load.
@@ -182,42 +228,7 @@ function buildWall(wall, photos, items) {
   wall.innerHTML = photos.map((p, j) => `
     <figure data-i="${j}" tabindex="0" role="button" aria-label="Open ${esc(p.title || p.alt || "photo")}" style="--r:${photoRatio(p).toFixed(4)}">
       <i></i><img src="${esc(p.src)}" alt="${esc(p.alt || p.title || "")}" decoding="async" ${j > 11 ? 'loading="lazy"' : ""}>
-      ${p.title ? `<figcaption>${esc(p.title)}</figcaption>` : ""}
     </figure>`).join("");
-
-  let current = null;
-  function unzoom() {
-    if (!current) return;
-    current.classList.remove("zoom");
-    wall.classList.remove("zooming");
-    current = null;
-  }
-  function zoom(fig) {
-    if (!fig.classList.contains("ready")) return;
-    unzoom();
-    const r = fig.getBoundingClientRect();
-    const bar = $(".album-bar");
-    // the zoomed photo stays below the menu, and below the album strip while the strip is stuck under the menu
-    const headerBottom = header.getBoundingClientRect().bottom;
-    const barBox = bar ? bar.getBoundingClientRect() : null;
-    const barStuck = barBox && barBox.top <= headerBottom + 1;
-    const m = 16, top = (barStuck ? barBox.bottom : headerBottom) + m;
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    // as big as possible up to 2x, but never bigger than the visible screen
-    const z = Math.min(2, (vw - 2 * m) / r.width, (vh - top - m) / r.height);
-    if (z < 1.1) return; // already big, no point zooming
-    // choose the zoom anchor so the enlarged photo stays inside the screen
-    const anchor = (start, size, min, max) => {
-      const lo = (start + size * z - max) / (z - 1), hi = (start - min) / (z - 1);
-      return Math.max(0, Math.min(Math.max(size / 2, lo), hi, size));
-    };
-    fig.style.transformOrigin = `${anchor(r.left, r.width, m, vw - m)}px ${anchor(r.top, r.height, top, vh - m)}px`;
-    fig.style.setProperty("--z", z.toFixed(3));
-    fig.classList.add("zoom");
-    wall.classList.add("zooming");
-    current = fig;
-  }
-  wallUnzoom = unzoom;
 
   $$("figure", wall).forEach(fig => {
     const img = $("img", fig);
@@ -230,12 +241,11 @@ function buildWall(wall, photos, items) {
       img.addEventListener("load", ready, { once: true });
       img.addEventListener("error", () => (fig.hidden = true), { once: true }); // broken link: hide it
     }
-    const open = () => { unzoom(); lbOpen(items, +fig.dataset.i); };
+    const open = () => lbOpen(items, +fig.dataset.i);
     fig.addEventListener("click", open);
     fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    fig.addEventListener("mouseenter", () => canHover.matches && zoom(fig));
-    fig.addEventListener("mouseleave", unzoom);
   });
+  if (peek) peek.attach($$("figure", wall), photos.map(p => p.src));
 }
 
 // Swipe left/right in the full-screen view on phones
@@ -295,6 +305,7 @@ if (expoList) {
     </article>`;
   }).join("");
 
+  if (peek) $$(".expo-strip", expoList).forEach((strip, i) => peek.attach($$(".expo-thumb", strip), ALBUMS[i].photos.map(p => p.src)));
   let expoIndex = 0;
   expoList.addEventListener("click", e => {
     const t = e.target.closest(".expo-thumb");
@@ -368,6 +379,9 @@ if (albumPhotos) {
     document.title = a.title + " — " + SITE.name;
     $("#album-num").textContent = "Collection " + pad(i + 1);
     $("#album-title").textContent = a.title;
+    const cover = a.photos[a.cover || 0] || a.photos[0];
+    $("#album-cover").src = cover.src;
+    $("#album-cover").alt = cover.alt || "";
     $("#album-blurb").textContent = a.description || "";
     $("#album-blurb").hidden = !a.description;
     $("#album-count").textContent = [a.when, a.photos.length + " photos"].filter(Boolean).join(" · ");

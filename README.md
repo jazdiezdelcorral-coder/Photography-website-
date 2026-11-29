@@ -7,7 +7,7 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
 │                   small photos: tap one for full screen), Photo Walks / Portfolio / Shop, "Aúpa's letter"
 ├── Collections   → the same collections (Trains, Slow Shutter, Streets of Kolkata; Taxis and
 │                   Shantiniketan hidden until they have real photos)
-│                   └── each opens its own page: a photo wall (hover to zoom, click for full screen,
+│                   └── each opens its own page: main photo + details on the left, photo wall on the right (rest the mouse ~1s to see a photo big, click for full screen with settings,
 │                       Story button when a photo has a story), with its own background
 ├── Photo Walks   → "Kolkata, honestly." (to be reworked)
 ├── Portfolio     → coming soon

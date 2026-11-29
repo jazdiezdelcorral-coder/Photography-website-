@@ -23,23 +23,28 @@
   <header class="site-header"></header>
 
   <main id="main" class="page">
-    <section class="page-head">
-      <p class="eyebrow"><a href="photos.html">Collections</a> / <span id="album-num"></span></p>
-      <p class="board" id="album-board" hidden></p>
-      <h1 id="album-title">Collection</h1>
-      <p class="lede" id="album-blurb"></p>
-      <p class="meta" id="album-count"></p>
-    </section>
     <div class="livery" aria-hidden="true"><span></span><span></span></div>
-    <nav class="album-bar" aria-label="Switch collection">
-      <button class="bar-arrow prev" aria-label="Scroll collections left" hidden>&#8249;</button>
-      <div class="bar-track" id="album-bar"></div>
-      <button class="bar-arrow next" aria-label="Scroll collections right" hidden>&#8250;</button>
-    </nav>
-    <section class="section">
-      <div class="wall" id="album-photos"></div>
-      <nav class="album-nav" id="album-nav"></nav>
-    </section>
+    <div class="collection">
+      <!-- left: the collection's main photo and its details (stays in view while the photos scroll) -->
+      <aside class="collection-side">
+        <img class="collection-cover" id="album-cover" alt="" decoding="async">
+        <p class="eyebrow"><a href="photos.html">Collections</a> / <span id="album-num"></span></p>
+        <p class="board" id="album-board" hidden></p>
+        <h1 id="album-title">Collection</h1>
+        <p class="meta" id="album-count"></p>
+        <p class="lede" id="album-blurb"></p>
+      </aside>
+      <!-- right: every photo in the collection -->
+      <div class="collection-photos">
+        <nav class="album-bar" aria-label="Switch collection">
+          <button class="bar-arrow prev" aria-label="Scroll collections left" hidden>&#8249;</button>
+          <div class="bar-track" id="album-bar"></div>
+          <button class="bar-arrow next" aria-label="Scroll collections right" hidden>&#8250;</button>
+        </nav>
+        <div class="wall" id="album-photos"></div>
+        <nav class="album-nav" id="album-nav"></nav>
+      </div>
+    </div>
   </main>
   <footer class="site-footer"></footer>
   <div class="lightbox" hidden>
