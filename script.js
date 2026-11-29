@@ -172,11 +172,12 @@ const canHover = matchMedia("(hover: hover) and (pointer: fine)");
 // Two steps, so nothing jumps in your face:
 //   1. Point at a small photo: after a moment it pops up a bit bigger just above it, at its own shape.
 //      Slide along the row and each one pops up straight away, so you can skim.
-//      (Photos on a collection's page are already big: they just lift a little.)
-//   2. Keep the mouse still on one photo for a few seconds: only then does it fill the screen (photo only).
+//   2. Keep the mouse on one photo for a few seconds: only then does it fill the screen (photo only).
+//      While it fills the screen, it follows the mouse across the whole grid (left, right, up, down);
+//      crossing the thin gaps between photos doesn't close it, only leaving the photos altogether does.
 // Clicking opens the full-screen view with the camera settings. Nothing here happens on phones and tablets.
 const POP_DELAY = 300;    // ms before the small photo pops up bigger
-const PEEK_DELAY = 5000;  // ms the mouse has to stay still before the photo fills the screen
+const PEEK_DELAY = 2500;  // ms the mouse has to stay on a photo before it fills the screen
 const peek = (() => {
   if (!canHover.matches) return null;
   const el = document.createElement("div");
@@ -190,6 +191,10 @@ const peek = (() => {
   document.body.append(el, pop);
   const img = $(".peek-img", el), film = $(".peek-film", el), popImg = $("img", pop);
   let popTimer = 0, fullTimer = 0, closer = 0, list = null, token = 0, lifted = null;
+  let mx = -1, my = -1; // where the mouse is
+  document.addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  // is the mouse still over this group of photos (gaps included)?
+  const inside = box => { const r = box.getBoundingClientRect(); return mx >= r.left - 6 && mx <= r.right + 6 && my >= r.top - 6 && my <= r.bottom + 6; };
   const isFull = () => el.classList.contains("on");
   const isPop = () => pop.classList.contains("on");
 
@@ -227,8 +232,9 @@ const peek = (() => {
   }
   function hideAll() { clearTimeout(popTimer); clearTimeout(fullTimer); token++; el.classList.remove("on"); hidePop(); unlift(); }
 
-  // items: the photos to watch; srcs: the photo for each (same order); small: true for the tiny squares
-  function attach(items, srcs, small) {
+  // items: the photos to watch; srcs: the photo for each (same order); small: true to pop up a bigger copy
+  // (false: just lift); box: the element around all of them (its gaps don't count as leaving)
+  function attach(items, srcs, small, box) {
     items.forEach((item, i) => {
       const step1 = () => (small ? showPop(item, srcs[i]) : lift(item));
       item.addEventListener("mouseenter", () => {
@@ -240,7 +246,9 @@ const peek = (() => {
       });
       item.addEventListener("mouseleave", () => {
         clearTimeout(popTimer); clearTimeout(fullTimer);
-        closer = setTimeout(hideAll, 120);
+        // close only when the mouse has left the whole group, not when it crosses a gap
+        const check = () => { if (box && inside(box)) closer = setTimeout(check, 150); else hideAll(); };
+        closer = setTimeout(check, 120);
       });
       item.addEventListener("click", hideAll);
     });
@@ -279,7 +287,7 @@ function buildWall(wall, photos, items) {
     fig.addEventListener("click", open);
     fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
-  if (peek) peek.attach($$("figure", wall), photos.map(p => p.src), false);
+  if (peek) peek.attach($$("figure", wall), photos.map(p => p.src), true, wall);
 }
 
 // Swipe left/right in the full-screen view on phones
@@ -339,7 +347,7 @@ if (expoList) {
     </article>`;
   }).join("");
 
-  if (peek) $$(".expo-strip", expoList).forEach((strip, i) => peek.attach($$(".expo-thumb", strip), ALBUMS[i].photos.map(p => p.src), true));
+  if (peek) $$(".expo-strip", expoList).forEach((strip, i) => peek.attach($$(".expo-thumb", strip), ALBUMS[i].photos.map(p => p.src), true, strip));
   let expoIndex = 0;
   expoList.addEventListener("click", e => {
     const t = e.target.closest(".expo-thumb");

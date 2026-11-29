@@ -352,6 +352,8 @@ body[data-album="train"] .collection, body[data-album="taxi"] .collection, body[
 .collection-side .lede { margin-top: 1.25rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; }
 .collection-side .lede[hidden] { display: none; }
 .collection-photos .album-bar { margin-top: 0; margin-bottom: 1.5rem; }
+/* smaller photos here, so each one pops up bigger when you point at it */
+.collection-photos .wall { --row: 150px; --gap: 6px; }
 .collection-photos .bar-track { max-width: none; padding: .6rem 0; }
 @media (max-width: 1000px) {
   .collection { display: block; padding: calc(var(--hh, 60px) + 2rem) 1rem 4rem; }
@@ -498,7 +500,7 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .incl-grid, .story, .contact-form .row { grid-template-columns: 1fr; }
   .story { gap: 1.5rem; }
   .story:nth-child(even) > figure { order: 0; }
-  .wall { --row: 120px; --gap: 4px; }
+  .wall, .collection-photos .wall { --row: 120px; --gap: 4px; }
   .lightbox.story-on.has-story { flex-direction: column; justify-content: flex-start; overflow-y: auto; gap: 1.25rem; padding: 4rem 1.25rem 5.5rem; }
   .lightbox.story-on.has-story figure { flex: none; }
   .lightbox.story-on.has-story img { max-width: 100%; max-height: 55vh; }
