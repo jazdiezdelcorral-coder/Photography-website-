@@ -171,7 +171,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 /* the collections sit wide and to the left, lined up with "Aúpa" in the menu */
 .expo-section, .page-head.wide { max-width: 1600px; }
 .expos { display: grid; gap: 7rem; }
-.expo { display: grid; grid-template-columns: min(34vw, 62vh, 540px) minmax(0, 1fr); gap: 2rem 4.5rem; align-items: center; }
+.expo { display: grid; grid-template-columns: min(34vw, 62vh, 540px) minmax(0, 600px); justify-content: center; gap: 2rem 4.5rem; align-items: center; }
 /* main photos are always square, so every collection matches */
 .expo-main { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--surface); }
 .expo-main img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
