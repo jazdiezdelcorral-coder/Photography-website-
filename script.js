@@ -8,12 +8,12 @@ const page = document.body.dataset.page;
 // Photos marked private: true in data.js stay in your files but never appear anywhere on the site
 if (typeof ALBUMS !== "undefined") {
   ALBUMS.forEach(a => { a.photos = a.photos.filter(p => !p.private); });
-  // Exhibitions marked hidden: true (or with no photos left) are taken off every page
+  // Collections marked hidden: true (or with no photos left) are taken off every page
   for (let i = ALBUMS.length - 1; i >= 0; i--) if (ALBUMS[i].hidden || !ALBUMS[i].photos.length) ALBUMS.splice(i, 1);
 }
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Exhibitions"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
+const NAV = [["photos", "photos.html", "Collections"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -249,7 +249,7 @@ if (lb) {
   });
 }
 
-// The full-screen items for one exhibition (used on the home page, Exhibitions page and its own page)
+// The full-screen items for one collection (used on the home page, Collections page and its own page)
 function exhibitionItems(a) {
   return a.photos.map(p => ({
     src: p.src, alt: p.alt || p.title,
@@ -260,7 +260,7 @@ function exhibitionItems(a) {
     story: storyHtml(p, a.title),
   }));
 }
-// Show the exhibition's name in the corner of full screen; flash it gold when it changes
+// Show the collection's name in the corner of full screen; flash it gold when it changes
 function lbLabel(title, flash) {
   const label = lb && $(".lb-album", lb);
   if (!label) return;
@@ -268,10 +268,10 @@ function lbLabel(title, flash) {
   if (flash) { label.classList.remove("flash"); void label.offsetWidth; label.classList.add("flash"); }
 }
 
-// ---------- Exhibitions (home page + Exhibitions page) ----------
+// ---------- Collections (home page + Collections page) ----------
 // Each one: the big main photo, the title, time period and words beside it, and a row of small photos.
-// A small photo opens full screen at that photo; the main photo or title opens the exhibition's page.
-const expoList = $("#exhibitions");
+// A small photo opens full screen at that photo; the main photo or title opens the collection's page.
+const expoList = $("#collections");
 if (expoList) {
   const all = ALBUMS.map(exhibitionItems);
   expoList.innerHTML = ALBUMS.map((a, i) => {
@@ -303,7 +303,7 @@ if (expoList) {
     lbLabel(ALBUMS[expoIndex].title);
     lbOpen(all[expoIndex], +t.dataset.i);
   });
-  // Full screen carries on into the next exhibition (and back), without leaving the page
+  // Full screen carries on into the next collection (and back), without leaving the page
   lbEdge = d => {
     if (ALBUMS.length < 2) return false;
     expoIndex = (expoIndex + d + ALBUMS.length) % ALBUMS.length;
@@ -322,7 +322,7 @@ if (albumPhotos) {
 
   // Album switcher strip: every album, always one tap away.
   const track = $("#album-bar");
-  track.innerHTML = `<a class="bar-pill all" href="photos.html"><span class="grid-icon" aria-hidden="true"></span>All exhibitions</a>` +
+  track.innerHTML = `<a class="bar-pill all" href="photos.html"><span class="grid-icon" aria-hidden="true"></span>All collections</a>` +
     ALBUMS.map((a, i) => {
       const cover = a.photos[a.cover || 0] || a.photos[0];
       return `<a class="bar-pill" href="#${encodeURIComponent(a.id)}" data-id="${esc(a.id)}">
@@ -366,7 +366,7 @@ if (albumPhotos) {
     board.textContent = a.board || "";
     board.hidden = !a.board;
     document.title = a.title + " — " + SITE.name;
-    $("#album-num").textContent = "Exhibition " + pad(i + 1);
+    $("#album-num").textContent = "Collection " + pad(i + 1);
     $("#album-title").textContent = a.title;
     $("#album-blurb").textContent = a.description || "";
     $("#album-blurb").hidden = !a.description;
@@ -389,7 +389,7 @@ if (albumPhotos) {
     const prev = ALBUMS[i - 1], next = ALBUMS[i + 1];
     $("#album-nav").innerHTML = `
       ${prev ? `<a href="#${encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>` : "<span></span>"}
-      <a href="photos.html">All exhibitions</a>
+      <a href="photos.html">All collections</a>
       ${next ? `<a href="#${encodeURIComponent(next.id)}">${esc(next.title)} →</a>` : "<span></span>"}`;
   }
 
