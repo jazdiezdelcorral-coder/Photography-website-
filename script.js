@@ -169,51 +169,85 @@ function storyHtml(p, fallbackTitle) {
 const canHover = matchMedia("(hover: hover) and (pointer: fine)");
 
 // ---------- Peek (computers with a mouse only) ----------
-// Rest the mouse on a photo for about a second and it fills the screen, photo only (no settings).
-// Slide to the next photo and it switches straight away; move off and it goes. Clicking still opens
-// the full-screen view with the settings. Nothing happens on phones and tablets.
-const PEEK_DELAY = 900; // milliseconds the mouse has to rest before the photo opens
+// Two steps, so nothing jumps in your face:
+//   1. Point at a small photo: after a moment it pops up a bit bigger just above it, at its own shape.
+//      Slide along the row and each one pops up straight away, so you can skim.
+//      (Photos on a collection's page are already big: they just lift a little.)
+//   2. Keep the mouse still on one photo for a few seconds: only then does it fill the screen (photo only).
+// Clicking opens the full-screen view with the camera settings. Nothing here happens on phones and tablets.
+const POP_DELAY = 300;    // ms before the small photo pops up bigger
+const PEEK_DELAY = 5000;  // ms the mouse has to stay still before the photo fills the screen
 const peek = (() => {
   if (!canHover.matches) return null;
   const el = document.createElement("div");
   el.className = "peek";
   el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<img class="peek-img" alt=""><div class="peek-film"></div>`;
-  document.body.append(el);
-  const img = $(".peek-img", el), film = $(".peek-film", el);
-  let timer = 0, closer = 0, list = null, shown = -1, token = 0;
+  const pop = document.createElement("div");
+  pop.className = "pop";
+  pop.setAttribute("aria-hidden", "true");
+  pop.innerHTML = `<img alt="">`;
+  document.body.append(el, pop);
+  const img = $(".peek-img", el), film = $(".peek-film", el), popImg = $("img", pop);
+  let popTimer = 0, fullTimer = 0, closer = 0, list = null, token = 0, lifted = null;
+  const isFull = () => el.classList.contains("on");
+  const isPop = () => pop.classList.contains("on");
 
-  function show(srcs, i) {
+  // step 1a: the floating, slightly bigger copy above a small photo
+  function showPop(item, src) {
+    const r = item.getBoundingClientRect(), small = $("img", item);
+    const ratio = small && small.naturalWidth ? small.naturalWidth / small.naturalHeight : 1;
+    const long = Math.min(320, innerWidth * .3);
+    const w = ratio >= 1 ? long : long * ratio, h = ratio >= 1 ? long / ratio : long;
+    const gap = 12, above = r.top - gap - h > (header ? header.getBoundingClientRect().bottom : 0) + 8;
+    const left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+    pop.style.cssText = `width:${w}px;height:${h}px;left:${left}px;top:${above ? r.top - gap - h : r.bottom + gap}px;transform-origin:${r.left + r.width / 2 - left}px ${above ? "100%" : "0%"}`;
+    popImg.src = src;
+    pop.classList.add("on");
+  }
+  function hidePop() { pop.classList.remove("on"); }
+  // step 1b: photos that are already big just lift a little
+  function lift(item) { unlift(); lifted = item; item.classList.add("lift"); }
+  function unlift() { if (lifted) lifted.classList.remove("lift"); lifted = null; }
+
+  // step 2: the whole screen
+  function showFull(srcs, i) {
     const t = ++token;
     if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(src)}" alt="">`).join(""); }
-    shown = i;
     [...film.children].forEach((f, j) => f.classList.toggle("on", j === i));
     const next = new Image();
     next.src = srcs[i];
-    // decode before showing, so the switch is instant and never stutters
+    // decode before showing, so the switch never stutters
     (next.decode ? next.decode() : Promise.resolve()).catch(() => {}).then(() => {
       if (t !== token) return;
       img.src = srcs[i];
+      hidePop(); unlift();
       el.classList.add("on");
     });
   }
-  function hide() { clearTimeout(timer); token++; shown = -1; el.classList.remove("on"); }
+  function hideAll() { clearTimeout(popTimer); clearTimeout(fullTimer); token++; el.classList.remove("on"); hidePop(); unlift(); }
 
-  // items: the elements to watch; srcs: the photo for each (same order)
-  function attach(items, srcs) {
+  // items: the photos to watch; srcs: the photo for each (same order); small: true for the tiny squares
+  function attach(items, srcs, small) {
     items.forEach((item, i) => {
+      const step1 = () => (small ? showPop(item, srcs[i]) : lift(item));
       item.addEventListener("mouseenter", () => {
-        clearTimeout(closer); clearTimeout(timer);
-        if (el.classList.contains("on")) show(srcs, i);              // already open: switch now
-        else timer = setTimeout(() => show(srcs, i), PEEK_DELAY);   // otherwise wait a moment
+        clearTimeout(closer); clearTimeout(popTimer); clearTimeout(fullTimer);
+        if (isFull()) { showFull(srcs, i); return; }                 // already full screen: just switch
+        if (isPop() || lifted) step1();                              // skimming: switch straight away
+        else popTimer = setTimeout(step1, POP_DELAY);
+        fullTimer = setTimeout(() => showFull(srcs, i), PEEK_DELAY); // stayed still long enough
       });
-      item.addEventListener("mouseleave", () => { clearTimeout(timer); closer = setTimeout(hide, 140); });
-      item.addEventListener("click", hide);
+      item.addEventListener("mouseleave", () => {
+        clearTimeout(popTimer); clearTimeout(fullTimer);
+        closer = setTimeout(hideAll, 120);
+      });
+      item.addEventListener("click", hideAll);
     });
   }
-  window.addEventListener("scroll", () => shown >= 0 && hide(), { passive: true });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
-  return { attach, hide };
+  window.addEventListener("scroll", () => (isFull() || isPop() || lifted) && hideAll(), { passive: true });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hideAll(); });
+  return { attach, hide: hideAll };
 })();
 
 // A photo's shape (width ÷ height) before it loads, so the wall doesn't jump while photos arrive:
@@ -245,7 +279,7 @@ function buildWall(wall, photos, items) {
     fig.addEventListener("click", open);
     fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
-  if (peek) peek.attach($$("figure", wall), photos.map(p => p.src));
+  if (peek) peek.attach($$("figure", wall), photos.map(p => p.src), false);
 }
 
 // Swipe left/right in the full-screen view on phones
@@ -305,7 +339,7 @@ if (expoList) {
     </article>`;
   }).join("");
 
-  if (peek) $$(".expo-strip", expoList).forEach((strip, i) => peek.attach($$(".expo-thumb", strip), ALBUMS[i].photos.map(p => p.src)));
+  if (peek) $$(".expo-strip", expoList).forEach((strip, i) => peek.attach($$(".expo-thumb", strip), ALBUMS[i].photos.map(p => p.src), true));
   let expoIndex = 0;
   expoList.addEventListener("click", e => {
     const t = e.target.closest(".expo-thumb");
