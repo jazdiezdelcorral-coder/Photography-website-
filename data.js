@@ -50,6 +50,7 @@ const SITE = {
 // "private: true" keeps a photo in your files but never shows it on the site.
 // Rule: no children's faces without a parent's OK, no private homes, nothing that shows where you live.
 // "cover" = which photo (counting from 0) is the big main photo. 0 = the first one.
+// Main photos are always shown square (so they all match); pick one that is square or close to it.
 const ALBUMS = [
   {
     id: "trains",
@@ -58,7 +59,7 @@ const ALBUMS = [
     board: "HWH ⇄ BWN · GENERAL · UNRESERVED",
     when: "2022 – 2026",
     description: "",
-    cover: 0,
+    cover: 5,
     photos: [
       { src: "images/trains-01.jpg", w: 1483, h: 2000, shutter: "1/20s", aperture: "f/1.9", iso: "160", year: "2026", alt: "Through the window of a yellow coach" },
       { src: "images/trains-02.jpg", w: 2000, h: 1500, shutter: "1/8s", aperture: "f/1.9", iso: "500", year: "2024", alt: "A man looks back as a train blurs past the platform at night" },
@@ -78,7 +79,7 @@ const ALBUMS = [
     theme: "slow-shutter",
     when: "2023 – 2025",
     description: "",
-    cover: 0,
+    cover: 3,
     photos: [
       { src: "images/slow-shutter-01.jpg", w: 2000, h: 1334, shutter: "1/6s", aperture: "f/7.1", iso: "400", year: "2023", alt: "A porter balancing a basket on his head as a blue and yellow bus streaks past" },
       { src: "images/slow-shutter-02.jpg", w: 2000, h: 1125, shutter: "1/20s", aperture: "f/5", iso: "800", year: "2025", alt: "Black and white: a cycle rickshaw sharp against a blurred street" },
