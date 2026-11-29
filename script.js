@@ -6,10 +6,14 @@ const pad = n => String(n).padStart(2, "0");
 const page = document.body.dataset.page;
 
 // Photos marked private: true in data.js stay in your files but never appear anywhere on the site
-if (typeof ALBUMS !== "undefined") ALBUMS.forEach(a => { a.photos = a.photos.filter(p => !p.private); });
+if (typeof ALBUMS !== "undefined") {
+  ALBUMS.forEach(a => { a.photos = a.photos.filter(p => !p.private); });
+  // Exhibitions marked hidden: true (or with no photos left) are taken off every page
+  for (let i = ALBUMS.length - 1; i >= 0; i--) if (ALBUMS[i].hidden || !ALBUMS[i].photos.length) ALBUMS.splice(i, 1);
+}
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Photos"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
+const NAV = [["photos", "photos.html", "Exhibitions"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -245,19 +249,69 @@ if (lb) {
   });
 }
 
-// ---------- Photos: album list ----------
-const albumList = $("#album-list");
-if (albumList) {
-  albumList.innerHTML = ALBUMS.map((a, i) => {
+// The full-screen items for one exhibition (used on the home page, Exhibitions page and its own page)
+function exhibitionItems(a) {
+  return a.photos.map(p => ({
+    src: p.src, alt: p.alt || p.title,
+    caption: `${p.title ? `<strong>${esc(p.title)}</strong>` : ""}
+      ${p.place || p.year ? `<span>${esc([p.place, p.year].filter(Boolean).join(", "))}</span>` : ""}
+      ${settings(p) ? `<span class="exif">${esc(settings(p))}</span>` : ""}
+      ${p.note ? `<span class="note">${esc(p.note)}</span>` : ""}`,
+    story: storyHtml(p, a.title),
+  }));
+}
+// Show the exhibition's name in the corner of full screen; flash it gold when it changes
+function lbLabel(title, flash) {
+  const label = lb && $(".lb-album", lb);
+  if (!label) return;
+  label.textContent = title;
+  if (flash) { label.classList.remove("flash"); void label.offsetWidth; label.classList.add("flash"); }
+}
+
+// ---------- Exhibitions (home page + Exhibitions page) ----------
+// Each one: the big main photo, the title, time period and words beside it, and a row of small photos.
+// A small photo opens full screen at that photo; the main photo or title opens the exhibition's page.
+const expoList = $("#exhibitions");
+if (expoList) {
+  const all = ALBUMS.map(exhibitionItems);
+  expoList.innerHTML = ALBUMS.map((a, i) => {
     const cover = a.photos[a.cover || 0] || a.photos[0];
+    const href = `album.html#${encodeURIComponent(a.id)}`;
     return `
-    <a class="album-tile" href="album.html#${encodeURIComponent(a.id)}"${a.theme ? ` data-theme="${esc(a.theme)}"` : ""}>
-      <div class="album-cover">${cover ? `<img loading="lazy" src="${esc(cover.src)}" alt="">` : ""}</div>
-      <p class="eyebrow">Album ${pad(i + 1)}</p>
-      <h2>${esc(a.title)}</h2>
-      <p class="meta">${a.photos.length} photo${a.photos.length === 1 ? "" : "s"}</p>
-    </a>`;
+    <article class="expo" aria-labelledby="expo-${esc(a.id)}">
+      <a class="expo-main" href="${href}" tabindex="-1" aria-hidden="true">
+        <img loading="${i ? "lazy" : "eager"}" decoding="async" src="${esc(cover.src)}" alt=""${cover.w && cover.h ? ` width="${cover.w}" height="${cover.h}"` : ""}>
+      </a>
+      <div class="expo-text">
+        <p class="eyebrow">${i + 1} of ${ALBUMS.length}</p>
+        <h2 id="expo-${esc(a.id)}"><a href="${href}">${esc(a.title)}</a></h2>
+        <p class="expo-when">${esc([a.when, a.photos.length + " photos"].filter(Boolean).join(" · "))}</p>
+        ${a.description ? `<p class="expo-desc">${esc(a.description)}</p>` : ""}
+        <div class="expo-strip" role="list" aria-label="${esc(a.title)}: all photos">
+          ${a.photos.map((p, j) => `<button type="button" role="listitem" class="expo-thumb" data-e="${i}" data-i="${j}" aria-label="Open photo ${j + 1} of ${a.photos.length} full screen"><img loading="lazy" decoding="async" src="${esc(p.src)}" alt=""></button>`).join("")}
+        </div>
+        <a class="expo-more" href="${href}">See them all <span aria-hidden="true">→</span></a>
+      </div>
+    </article>`;
   }).join("");
+
+  let expoIndex = 0;
+  expoList.addEventListener("click", e => {
+    const t = e.target.closest(".expo-thumb");
+    if (!t) return;
+    expoIndex = +t.dataset.e;
+    lbLabel(ALBUMS[expoIndex].title);
+    lbOpen(all[expoIndex], +t.dataset.i);
+  });
+  // Full screen carries on into the next exhibition (and back), without leaving the page
+  lbEdge = d => {
+    if (ALBUMS.length < 2) return false;
+    expoIndex = (expoIndex + d + ALBUMS.length) % ALBUMS.length;
+    lbItems = all[expoIndex];
+    lbShow(d > 0 ? 0 : lbItems.length - 1);
+    lbLabel(ALBUMS[expoIndex].title, true);
+    return true;
+  };
 }
 
 // ---------- Album page ----------
@@ -268,7 +322,7 @@ if (albumPhotos) {
 
   // Album switcher strip: every album, always one tap away.
   const track = $("#album-bar");
-  track.innerHTML = `<a class="bar-pill all" href="photos.html"><span class="grid-icon" aria-hidden="true"></span>All albums</a>` +
+  track.innerHTML = `<a class="bar-pill all" href="photos.html"><span class="grid-icon" aria-hidden="true"></span>All exhibitions</a>` +
     ALBUMS.map((a, i) => {
       const cover = a.photos[a.cover || 0] || a.photos[0];
       return `<a class="bar-pill" href="#${encodeURIComponent(a.id)}" data-id="${esc(a.id)}">
@@ -312,22 +366,16 @@ if (albumPhotos) {
     board.textContent = a.board || "";
     board.hidden = !a.board;
     document.title = a.title + " — " + SITE.name;
-    $("#album-num").textContent = "Album " + pad(i + 1);
+    $("#album-num").textContent = "Exhibition " + pad(i + 1);
     $("#album-title").textContent = a.title;
-    $("#album-blurb").textContent = a.blurb || "";
-    $("#album-count").textContent = a.photos.length + " photos";
+    $("#album-blurb").textContent = a.description || "";
+    $("#album-blurb").hidden = !a.description;
+    $("#album-count").textContent = [a.when, a.photos.length + " photos"].filter(Boolean).join(" · ");
 
-    const items = a.photos.map(p => ({
-      src: p.src, alt: p.alt || p.title,
-      caption: `${p.title ? `<strong>${esc(p.title)}</strong>` : ""}
-        ${p.place || p.year ? `<span>${esc([p.place, p.year].filter(Boolean).join(", "))}</span>` : ""}
-        ${settings(p) ? `<span class="exif">${esc(settings(p))}</span>` : ""}
-        ${p.note ? `<span class="note">${esc(p.note)}</span>` : ""}`,
-      story: storyHtml(p, a.title),
-    }));
+    const items = exhibitionItems(a);
     buildWall(albumPhotos, a.photos, items);
     albumIndex = i; albumItems = items;
-    $(".lb-album", lb).textContent = a.title;
+    lbLabel(a.title);
 
     // highlight the current album in the strip and bring it into view
     $$(".bar-pill[data-id]", track).forEach(p => {
@@ -341,7 +389,7 @@ if (albumPhotos) {
     const prev = ALBUMS[i - 1], next = ALBUMS[i + 1];
     $("#album-nav").innerHTML = `
       ${prev ? `<a href="#${encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>` : "<span></span>"}
-      <a href="photos.html">All albums</a>
+      <a href="photos.html">All exhibitions</a>
       ${next ? `<a href="#${encodeURIComponent(next.id)}">${esc(next.title)} →</a>` : "<span></span>"}`;
   }
 
@@ -365,8 +413,7 @@ if (albumPhotos) {
     if (lbCarry && !lb.hidden) {
       lbItems = albumItems; // keep full screen open (and Story on, if it was)
       lbShow(lbCarry > 0 ? 0 : albumItems.length - 1);
-      const label = $(".lb-album", lb);
-      label.classList.remove("flash"); void label.offsetWidth; label.classList.add("flash");
+      lbLabel(ALBUMS[albumIndex].title, true);
     }
     lbCarry = 0;
   });

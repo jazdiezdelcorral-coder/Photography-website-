@@ -7,7 +7,7 @@ A short list. Tick it off; it takes minutes.
 - [ ] Open the changed pages on a phone and on a computer.
 
 ## Every month
-- [ ] Click through every album: all photos load, nothing broken.
+- [ ] Click through every exhibition: all photos load, nothing broken.
 - [ ] Back up your full-size original photos in two places (an external drive and cloud storage).
 - [ ] Re-read the Privacy page. Is it still true? (New service? New form? Update it and change its version and date.)
 - [ ] Check the letter sign-ups in Kit look normal (no sudden flood of strange addresses).
