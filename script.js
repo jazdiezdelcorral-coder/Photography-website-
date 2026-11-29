@@ -111,7 +111,10 @@ let lbItems = [], lbIndex = 0, lbStoryMode = false;
 // The album page uses it to carry on into the next or previous album. Return true if handled.
 let lbEdge = null;
 if (lb) {
-  lb.insertAdjacentHTML("beforeend", `<div class="lb-text" aria-live="polite"></div><button class="lb-story" type="button" hidden>Story</button><p class="lb-album" aria-live="polite"></p>`);
+  lb.insertAdjacentHTML("beforeend", `<div class="lb-text" aria-live="polite"></div><button class="lb-story" type="button" hidden>Story</button><p class="lb-album" aria-live="polite"></p>` +
+    // small arrows under the photo, with "3 / 12" between them
+    `<nav class="lb-nav" aria-label="Photos"><button type="button" class="lb-arrow" data-d="-1" aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="lb-count"></span><button type="button" class="lb-arrow" data-d="1" aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>`);
+  lb.querySelectorAll(".lb-arrow").forEach(a => a.addEventListener("click", e => { e.stopPropagation(); lbStep(+a.dataset.d); }));
 }
 function lbStep(d) {
   const j = lbIndex + d;
@@ -133,6 +136,7 @@ function lbShow(i) {
   btn.hidden = !it.story;
   btn.textContent = lbStoryMode ? "Photo" : "Story";
   btn.setAttribute("aria-pressed", String(lbStoryMode));
+  $(".lb-count", lb).textContent = `${lbIndex + 1} / ${lbItems.length}`;
 }
 function lbOpen(items, i) { lbItems = items; lbStoryMode = false; lbShow(i); lb.hidden = false; document.body.style.overflow = "hidden"; }
 function lbClose() { lb.hidden = true; document.body.style.overflow = ""; }

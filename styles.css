@@ -467,8 +467,17 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
 .lightbox button:hover { color: #d8b46a; }
 
 /* Story view: the photo with its story beside it (below it on phones) */
+/* small arrows under the photo: quiet grey, gold on hover */
+.lb-nav { position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: .9rem; }
+.lightbox .lb-nav .lb-arrow {
+  position: static; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.14); color: #9a958c; background: rgba(8,8,8,.5); transition: color .2s, border-color .2s;
+}
+.lightbox .lb-nav .lb-arrow svg { width: 14px; height: 14px; }
+.lightbox .lb-nav .lb-arrow:hover, .lightbox .lb-nav .lb-arrow:focus-visible { color: #d8b46a; border-color: rgba(216,180,106,.6); }
+.lb-count { min-width: 3.2rem; text-align: center; color: #7d786f; font-family: var(--sans); font-size: .7rem; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
 .lightbox .lb-story {
-  top: auto; bottom: 1.25rem; left: 50%; transform: translateX(-50%); font-family: var(--sans); font-size: .72rem;
+  top: auto; bottom: 1.25rem; right: 1.5rem; font-family: var(--sans); font-size: .72rem;
   letter-spacing: .2em; text-transform: uppercase; padding: .55rem 1.3rem; border: 1px solid #555; color: #eee;
   background: rgba(8,8,8,.92);
 }
@@ -530,7 +539,7 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .lightbox.story-on.has-story img { max-width: 100%; max-height: 55vh; }
   .lightbox.story-on.has-story .lb-text { max-width: none; max-height: none; overflow: visible; width: 100%; }
   .lightbox.story-on.has-story .lb-prev, .lightbox.story-on.has-story .lb-next { position: fixed; width: 1.25rem; }
-  .lightbox.story-on.has-story .lb-close, .lightbox.story-on.has-story .lb-story, .lightbox.story-on.has-story .lb-album { position: fixed; }
+  .lightbox.story-on.has-story .lb-close, .lightbox.story-on.has-story .lb-story, .lightbox.story-on.has-story .lb-album, .lightbox.story-on.has-story .lb-nav { position: fixed; }
   .lb-album { top: 1.2rem; left: 1.1rem; font-size: .95rem; }
   .bar-track { padding-inline: 1rem; }
   .album-bar { margin-top: 1.5rem; }
