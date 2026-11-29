@@ -168,10 +168,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 
 /* Collections (home page + Collections page): the main photo on the left,
    the words on the right, and a row of very small photos under the words */
-/* the collections sit wide and to the left, lined up with "Aúpa" in the menu */
+/* sized so the first screen shows one whole collection plus the top of the next one,
+   so it's clear there is more below */
 .expo-section, .page-head.wide { max-width: 1600px; }
-.expos { display: grid; gap: 7rem; }
-.expo { display: grid; grid-template-columns: min(34vw, 62vh, 540px) fit-content(570px); justify-content: center; gap: 2rem 3rem; align-items: center; }
+.page-head.wide { padding-top: calc(var(--hh, 84px) + 2rem); }
+.page-head.wide h1 { font-size: clamp(2.4rem, 4.5vw, 3.6rem); margin-bottom: 0; }
+.page-head.wide + .section { padding-top: 1.75rem; }
+.expos { display: grid; gap: 3.5rem; }
+.expo { display: grid; grid-template-columns: min(30vw, 50vh, 460px) minmax(0, 570px); justify-content: center; gap: 2rem 3rem; align-items: center; }
 /* main photos are always square, so every collection matches */
 .expo-main { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--surface); }
 .expo-main img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
