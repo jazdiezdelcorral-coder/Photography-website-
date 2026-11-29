@@ -288,7 +288,31 @@ body[data-album="slow-shutter"] .album-bg { display: block; position: fixed; ins
 .album-bg i:nth-child(4) { top: 70%; height: 6vh;  background: linear-gradient(90deg, transparent, #ffb13d 50%, transparent); animation-duration: 35s; animation-delay: -4s; }
 .album-bg i:nth-child(5) { top: 86%; height: 8vh;  background: linear-gradient(90deg, transparent, #3d7bff 30%, #3dd6ff 65%, transparent); animation-duration: 29s; animation-delay: -20s; }
 @keyframes trail { from { transform: rotate(-8deg) translateX(-18vw); } to { transform: rotate(-8deg) translateX(18vw); } }
-@media (prefers-reduced-motion: reduce) { .album-bg i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .album-bg i, body[data-album="night-temple"] .album-bg i { animation: none; } }
+
+/* Night temple (Thailand): a muted purple night fading to black, a soft gold glow behind the main photo,
+   and a few tiny yellow and red lights at the edges, like the bulbs of a small bar down the lane */
+body[data-album="night-temple"] {
+  --bg: #120f18; --surface: rgba(255,255,255,.045); --fg: #f2ede6; --soft: #cfc6d6; --muted: #948aa0;
+  --line: rgba(255,255,255,.09); --header: rgba(34,25,50,.84);
+  background:
+    radial-gradient(40vw 52vh at 14% 36%, rgba(222,165,72,.17), transparent 70%),
+    linear-gradient(180deg, #2b1f40 0%, #1c1529 42%, #0e0c12 100%) fixed;
+}
+body[data-album="night-temple"] .site-header.scrolled { backdrop-filter: blur(12px); }
+body[data-album="night-temple"] .album-bar { background: rgba(30,22,44,.86); }
+body[data-album="night-temple"] .album-bg { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+body[data-album="night-temple"] .album-bg i {
+  left: auto; width: var(--s); height: var(--s); border-radius: 50%; transform: none;
+  filter: blur(var(--b, 14px)); opacity: var(--o, .4); background: radial-gradient(circle, var(--c) 0 30%, transparent 70%);
+  animation: barlight var(--d, 7s) ease-in-out infinite alternate;
+}
+body[data-album="night-temple"] .album-bg i:nth-child(1) { --c: #ffc75a; --s: 110px; --o: .38; top: 11%; right: 3%; --d: 6s; }
+body[data-album="night-temple"] .album-bg i:nth-child(2) { --c: #ff4a3a; --s: 70px;  --o: .34; top: 47%; right: 1%; --d: 8s; animation-delay: -3s; }
+body[data-album="night-temple"] .album-bg i:nth-child(3) { --c: #ffb347; --s: 90px;  --o: .30; bottom: 6%; left: 4%; --d: 7s; animation-delay: -5s; }
+body[data-album="night-temple"] .album-bg i:nth-child(4) { --c: #ff5640; --s: 46px;  --o: .30; bottom: 13%; right: 18%; --b: 10px; --d: 5s; animation-delay: -2s; }
+body[data-album="night-temple"] .album-bg i:nth-child(5) { --c: #ffd77a; --s: 34px;  --o: .30; top: 78%; left: 31%; --b: 8px; --d: 9s; animation-delay: -6s; }
+@keyframes barlight { 0% { opacity: var(--o); } 45% { opacity: calc(var(--o) * .7); } 50% { opacity: calc(var(--o) * .95); } 100% { opacity: calc(var(--o) * .6); } }
 
 /* Red earth: Shantiniketan soil */
 body[data-album="red-earth"] {

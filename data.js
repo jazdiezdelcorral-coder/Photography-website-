@@ -37,6 +37,7 @@ const SITE = {
 //   "train"         Indian Railways coach: beige with red stripes + a destination board
 //   "slow-shutter"  dark, with soft drifting light trails
 //   "red-earth"     Shantiniketan's red soil
+//   "night-temple"  purple night, a gold glow and tiny yellow/red bar lights (Thailand)
 //   leave theme out for the normal black & gold
 // "board" (train theme) is the text painted on the coach. Make it say whatever you like.
 //
@@ -55,6 +56,7 @@ const ALBUMS = [
   {
     id: "thailand",
     title: "Thailand",
+    theme: "night-temple",
     when: "October 22 – November 17, 2026",
     description: "",
     cover: 4, // the golden Buddha at dusk (square)
