@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Photos — Albums</title>
+  <title>Exhibitions</title>
   <meta name="robots" content="noindex, nofollow"><!-- hidden from search until launch: see README -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo='; form-action 'self' https://app.kit.com mailto:; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Photos — Albums · Aúpa">
+  <meta property="og:title" content="Exhibitions · Aúpa">
   <meta property="og:description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:url" content="https://aupazalba.com/photos">
   <meta property="og:image" content="https://aupazalba.com/images/trains-01.jpg">
@@ -23,15 +23,19 @@
 
   <main id="main" class="page">
     <section class="page-head">
-      <p class="eyebrow">Photos</p>
-      <h1>Albums</h1>
-      <p class="lede">Each album is one thing I keep photographing. Black &amp; white and colour, mixed.</p>
+      <h1>Exhibitions</h1>
     </section>
     <section class="section">
-      <div class="albums" id="album-list"></div>
+      <div class="expos" id="exhibitions"></div>
     </section>
   </main>
   <footer class="site-footer"></footer>
+  <div class="lightbox" hidden>
+    <button class="lb-close" aria-label="Close">&times;</button>
+    <button class="lb-prev" aria-label="Previous photo"></button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button class="lb-next" aria-label="Next photo"></button>
+  </div>
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>

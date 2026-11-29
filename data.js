@@ -26,8 +26,13 @@ const SITE = {
   },
 };
 
-// ---------- ALBUMS (Photos page) ----------
-// The things I keep coming back to. Each album can have its own background ("theme"):
+// ---------- EXHIBITIONS (home page + Exhibitions page) ----------
+// Each exhibition shows on the home page as: one big main photo ("cover"), the title, the time period
+// ("when") and your words ("description"), with a row of small photos underneath.
+//   when:        "October – November 2025", or a range of years like "2022 – 2026"
+//   description: a few lines about it. Leave "" for none yet.
+//   hidden: true keeps a whole exhibition off the site (e.g. until it has real photos).
+// Each exhibition can also have its own background on its own page ("theme"):
 //   "taxi"          Kolkata taxi yellow with a red stripe
 //   "train"         Indian Railways coach: beige with red stripes + a destination board
 //   "slow-shutter"  dark, with soft drifting light trails
@@ -44,14 +49,15 @@ const SITE = {
 // "w" and "h" (pixel size) let the wall lay out before the photo loads; I fill them in when I add photos.
 // "private: true" keeps a photo in your files but never shows it on the site.
 // Rule: no children's faces without a parent's OK, no private homes, nothing that shows where you live.
-// "cover" = which photo (counting from 0) is shown on the album tile.
+// "cover" = which photo (counting from 0) is the big main photo. 0 = the first one.
 const ALBUMS = [
   {
     id: "trains",
     title: "Trains",
     theme: "train",
     board: "HWH ⇄ BWN · GENERAL · UNRESERVED",
-    blurb: "Local trains, long-distance trains, stations, the people waiting on platforms.",
+    when: "2022 – 2026",
+    description: "",
     cover: 0,
     photos: [
       { src: "images/trains-01.jpg", w: 1483, h: 2000, shutter: "1/20s", aperture: "f/1.9", iso: "160", year: "2026", alt: "Through the window of a yellow coach" },
@@ -70,7 +76,8 @@ const ALBUMS = [
     id: "slow-shutter",
     title: "Slow Shutter",
     theme: "slow-shutter",
-    blurb: "Long exposures. Light that moves, colours that smear, a city that won't sit still.",
+    when: "2023 – 2025",
+    description: "",
     cover: 0,
     photos: [
       { src: "images/slow-shutter-01.jpg", w: 2000, h: 1334, shutter: "1/6s", aperture: "f/7.1", iso: "400", year: "2023", alt: "A porter balancing a basket on his head as a blue and yellow bus streaks past" },
@@ -85,7 +92,9 @@ const ALBUMS = [
     id: "taxis",
     title: "Taxis",
     theme: "taxi",
-    blurb: "Yellow Ambassadors. The taxis that taught me I could actually do this.",
+    hidden: true, // until it has real photos
+    when: "",
+    description: "",
     cover: 0,
     photos: [
       { src: "https://picsum.photos/id/1067/1200/800", title: "Rank outside Howrah", shutter: "1/250s", aperture: "f/5.6", iso: "200", year: "2026" },
@@ -99,7 +108,8 @@ const ALBUMS = [
   {
     id: "streets-of-kolkata",
     title: "Streets of Kolkata",
-    blurb: "The city as people actually live in it.",
+    when: "2023 – 2026",
+    description: "",
     cover: 0,
     photos: [
       { src: "images/streets-of-kolkata-01.jpg", w: 2000, h: 1999, shutter: "1/250s", aperture: "f/4", iso: "400", year: "2025", alt: "A man in an orange shawl caught in a shaft of morning light" },
@@ -117,7 +127,9 @@ const ALBUMS = [
     id: "shantiniketan",
     title: "Shantiniketan",
     theme: "red-earth",
-    blurb: "Red earth, Baul songs, Saturday haat.",
+    hidden: true, // until it has real photos
+    when: "",
+    description: "",
     cover: 0,
     photos: [
       { src: "https://picsum.photos/id/1036/900/600", title: "Khoai", shutter: "1/250s", aperture: "f/11", iso: "100", place: "Khoai", year: "2025" },
