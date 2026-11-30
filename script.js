@@ -13,7 +13,7 @@ if (typeof ALBUMS !== "undefined") {
 }
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Collections"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
+const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]];
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -137,6 +137,7 @@ function lbShow(i) {
   btn.textContent = lbStoryMode ? "Photo" : "Story";
   btn.setAttribute("aria-pressed", String(lbStoryMode));
   $(".lb-count", lb).textContent = `${lbIndex + 1} / ${lbItems.length}`;
+  if (it.label) $(".lb-album", lb).textContent = it.label; // Image Bank: each photo's own collection
 }
 function lbOpen(items, i) { lbItems = items; lbStoryMode = false; lbShow(i); lb.hidden = false; document.body.style.overflow = "hidden"; }
 function lbClose() { lb.hidden = true; document.body.style.overflow = ""; }
@@ -369,6 +370,43 @@ if (expoList) {
     lbLabel(ALBUMS[expoIndex].title, true);
     return true;
   };
+}
+
+// ---------- Image Bank: every photo in one place ----------
+// Every photo of every collection, then the extra IMAGE_BANK photos ("Other").
+// Filter buttons at the top; the choice is kept in the address (bank.html#trains).
+const bankWall = $("#bank-photos");
+if (bankWall) {
+  const extra = (typeof IMAGE_BANK !== "undefined" ? IMAGE_BANK : []).filter(p => !p.private);
+  const groups = ALBUMS.map(a => ({ id: a.id, title: a.title, photos: a.photos }));
+  if (extra.length) groups.push({ id: "other", title: "Other", photos: extra });
+  const all = groups.flatMap(g => g.photos.map(p => ({ p, g })));
+  const filter = $("#bank-filter");
+  filter.innerHTML = `<button type="button" class="bar-pill" data-id="">All <span class="n">${all.length}</span></button>` +
+    groups.map(g => `<button type="button" class="bar-pill" data-id="${esc(g.id)}">${esc(g.title)} <span class="n">${g.photos.length}</span></button>`).join("");
+
+  function show() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const pick = groups.some(g => g.id === id) ? id : "";
+    const list = pick ? all.filter(x => x.g.id === pick) : all;
+    $$(".bar-pill", filter).forEach(b => {
+      const on = b.dataset.id === pick;
+      b.classList.toggle("current", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $("#bank-count").textContent = `${list.length} photo${list.length === 1 ? "" : "s"}`;
+    const items = list.map(({ p, g }) => ({ ...exhibitionItems({ title: g.title, photos: [p] })[0], label: g.title }));
+    buildWall(bankWall, list.map(x => x.p), items);
+  }
+  filter.addEventListener("click", e => {
+    const b = e.target.closest(".bar-pill");
+    if (!b) return;
+    const id = b.dataset.id;
+    if (id) location.hash = encodeURIComponent(id);
+    else { history.replaceState(null, "", location.pathname + location.search); show(); }
+  });
+  window.addEventListener("hashchange", show);
+  show();
 }
 
 // ---------- Album page ----------
