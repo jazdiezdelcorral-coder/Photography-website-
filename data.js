@@ -166,8 +166,8 @@ const ALBUMS = [
 ];
 
 // ---------- IMAGE BANK (bank.html) ----------
-// The Image Bank shows every photo from every collection automatically.
-// Put photos here that belong in the Image Bank but in NO collection. Same fields as a collection photo:
+// The photos I like, kept separate from the collections (collection photos never show here).
+// Same fields as a collection photo:
 //   { src: "images/bank-01.jpg", w: 2000, h: 1333, shutter: "1/250s", aperture: "f/4", iso: "200", year: "2026", alt: "..." },
 const IMAGE_BANK = [
 ];
