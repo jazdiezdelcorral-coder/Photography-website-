@@ -194,6 +194,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .expo-more:hover { text-decoration: underline; }
 
 /* Image Bank: every photo in one place, with filter buttons on top */
+.bank-lede { margin-top: .5rem; }
 .bank { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .bank-side { position: sticky; top: calc(var(--hh, 84px) + 1.5rem); }
 .bank-side-title { color: var(--accent); font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 1rem; }

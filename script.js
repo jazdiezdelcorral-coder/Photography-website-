@@ -3,6 +3,14 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const settings = p => [p.shutter, p.aperture, p.iso && "ISO " + p.iso, p.focal, p.camera].filter(Boolean).join(" · ");
 const pad = n => String(n).padStart(2, "0");
+// The small preview copy of a photo (images/t/…, made by tools/make-thumbs.py). Grids and strips use it;
+// the full-size photo only loads when someone opens it full screen.
+const thumb = src => (/^images\/[^/]+\.jpg$/.test(src || "") ? src.replace("images/", "images/t/") : src);
+// If a preview is ever missing, quietly show the full photo instead.
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (img.tagName === "IMG" && img.dataset.full && img.getAttribute("src") !== img.dataset.full) img.src = img.dataset.full;
+}, true);
 const page = document.body.dataset.page;
 
 // Photos marked private: true in data.js stay in your files but never appear anywhere on the site
@@ -57,8 +65,6 @@ $$("[data-site]").forEach(el => {
   else el.textContent = SITE[k];
 });
 $$("form[action^='mailto:']").forEach(f => (f.action = "mailto:" + SITE.email));
-if (page !== "home") document.title = document.title + " — " + SITE.name;
-else document.title = SITE.name + " — " + document.title;
 
 // remember the header's height so sticky bars can sit right under it
 const setHeaderHeight = () => document.documentElement.style.setProperty("--hh", header.offsetHeight + "px");
@@ -212,7 +218,8 @@ const peek = (() => {
     const gap = 12, above = r.top - gap - h > (header ? header.getBoundingClientRect().bottom : 0) + 8;
     const left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
     pop.style.cssText = `width:${w}px;height:${h}px;left:${left}px;top:${above ? r.top - gap - h : r.bottom + gap}px;transform-origin:${r.left + r.width / 2 - left}px ${above ? "100%" : "0%"}`;
-    popImg.src = src;
+    popImg.dataset.full = src;
+    popImg.src = thumb(src);
     pop.classList.add("on");
   }
   function hidePop() { pop.classList.remove("on"); }
@@ -223,7 +230,7 @@ const peek = (() => {
   // step 2: the whole screen
   function showFull(srcs, i) {
     const t = ++token;
-    if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(src)}" alt="">`).join(""); }
+    if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(thumb(src))}" data-full="${esc(src)}" alt="">`).join(""); }
     [...film.children].forEach((f, j) => f.classList.toggle("on", j === i));
     const next = new Image();
     next.src = srcs[i];
@@ -274,7 +281,7 @@ function photoRatio(p) {
 function buildWall(wall, photos, items) {
   wall.innerHTML = photos.map((p, j) => `
     <figure data-i="${j}" tabindex="0" role="button" aria-label="Open ${esc(p.title || p.alt || "photo")}" style="--r:${photoRatio(p).toFixed(4)}">
-      <i></i><img src="${esc(p.src)}" alt="${esc(p.alt || p.title || "")}" decoding="async" ${j > 11 ? 'loading="lazy"' : ""}>
+      <i></i><img src="${esc(thumb(p.src))}" data-full="${esc(p.src)}" alt="${esc(p.alt || p.title || "")}" decoding="async" ${j > 11 ? 'loading="lazy"' : ""}>
     </figure>`).join("");
 
   $$("figure", wall).forEach(fig => {
@@ -337,7 +344,7 @@ if (expoList) {
     return `
     <article class="expo" aria-labelledby="expo-${esc(a.id)}">
       <a class="expo-main" href="${href}" tabindex="-1" aria-hidden="true">
-        <img loading="${i ? "lazy" : "eager"}" decoding="async" src="${esc(cover.src)}" alt=""${cover.w && cover.h ? ` width="${cover.w}" height="${cover.h}"` : ""}>
+        <img loading="${i ? "lazy" : "eager"}" decoding="async" src="${esc(thumb(cover.src))}" data-full="${esc(cover.src)}" alt=""${cover.w && cover.h ? ` width="${cover.w}" height="${cover.h}"` : ""}>
       </a>
       <div class="expo-text">
         <p class="eyebrow">${i + 1} of ${ALBUMS.length}</p>
@@ -345,7 +352,7 @@ if (expoList) {
         <p class="expo-when">${esc([a.when, a.photos.length + " photos"].filter(Boolean).join(" · "))}</p>
         ${a.description ? `<p class="expo-desc">${esc(a.description)}</p>` : ""}
         <div class="expo-strip" role="list" aria-label="${esc(a.title)}: all photos">
-          ${a.photos.map((p, j) => `<button type="button" role="listitem" class="expo-thumb" data-e="${i}" data-i="${j}" aria-label="Open photo ${j + 1} of ${a.photos.length} full screen"><img loading="lazy" decoding="async" src="${esc(p.src)}" alt=""></button>`).join("")}
+          ${a.photos.map((p, j) => `<button type="button" role="listitem" class="expo-thumb" data-e="${i}" data-i="${j}" aria-label="Open photo ${j + 1} of ${a.photos.length} full screen"><img loading="lazy" decoding="async" src="${esc(thumb(p.src))}" data-full="${esc(p.src)}" alt=""></button>`).join("")}
         </div>
         <a class="expo-more" href="${href}">See them all <span aria-hidden="true">→</span></a>
       </div>
@@ -429,7 +436,7 @@ if (albumPhotos) {
     ALBUMS.map((a, i) => {
       const cover = a.photos[a.cover || 0] || a.photos[0];
       return `<a class="bar-pill" href="#${encodeURIComponent(a.id)}" data-id="${esc(a.id)}">
-        ${cover ? `<img src="${esc(cover.src)}" alt="">` : ""}<span class="n">${pad(i + 1)}</span>${esc(a.title)}</a>`;
+        ${cover ? `<img src="${esc(thumb(cover.src))}" data-full="${esc(cover.src)}" alt="">` : ""}<span class="n">${pad(i + 1)}</span>${esc(a.title)}</a>`;
     }).join("");
 
   // Arrows appear only when the albums don't all fit
@@ -472,7 +479,8 @@ if (albumPhotos) {
     $("#album-num").textContent = "Collection " + pad(i + 1);
     $("#album-title").textContent = a.title;
     const cover = a.photos[a.cover || 0] || a.photos[0];
-    $("#album-cover").src = cover.src;
+    $("#album-cover").dataset.full = cover.src;
+    $("#album-cover").src = thumb(cover.src);
     $("#album-cover").alt = cover.alt || "";
     $("#album-blurb").textContent = a.description || "";
     $("#album-blurb").hidden = !a.description;

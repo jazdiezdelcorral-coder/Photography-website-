@@ -43,7 +43,7 @@ def check_images():
     except ImportError:
         errors.append("Pillow is not installed, so photos can't be checked (pip install pillow)")
         return
-    for path in sorted(glob.glob("images/*")):
+    for path in sorted(glob.glob("images/*.*") + glob.glob("images/t/*")):
         if os.path.basename(path).startswith("."):
             continue
         raw = open(path, "rb").read()
@@ -90,6 +90,16 @@ def check_text_and_hosts():
                 warnings.append(f"{path}: still has {what}")
 
 
+def check_previews():
+    """Every photo needs its small preview in images/t/ (made by tools/make-thumbs.py)."""
+    for path in sorted(glob.glob("images/*.jpg")):
+        t = os.path.join("images/t", os.path.basename(path))
+        if not os.path.exists(t):
+            errors.append(f"{path}: no preview copy yet. Run python3 tools/make-thumbs.py")
+        elif os.path.getmtime(t) < os.path.getmtime(path):
+            errors.append(f"{path}: changed since its preview was made. Run python3 tools/make-thumbs.py")
+
+
 def check_files_exist():
     referenced = set()
     for path in TEXT_FILES:
@@ -122,12 +132,13 @@ check_images()
 check_headers()
 check_text_and_hosts()
 check_files_exist()
+check_previews()
 
 for w in sorted(set(warnings)):
     print("WARNING ", w)
 for e in errors:
     print("FAIL    ", e)
-photos = len([p for p in glob.glob("images/*") if not os.path.basename(p).startswith(".")])
+photos = len([p for p in glob.glob("images/*.*") if not os.path.basename(p).startswith(".")])
 print(f"\nChecked {photos} photos and {len(TEXT_FILES)} files: "
       + ("ALL GOOD, safe to publish." if not errors else f"{len(errors)} problem(s). Fix them before publishing."))
 sys.exit(1 if errors else 0)
