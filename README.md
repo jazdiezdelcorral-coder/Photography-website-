@@ -10,7 +10,7 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
 │                   └── each opens its own page: main photo + details on the left, photo wall on the right (rest the mouse ~1s to see a photo big, click for full screen with settings,
 │                       Story button when a photo has a story), with its own background
 ├── Portfolio     → coming soon
-├── Image Bank    → every photo in one place: extra picks (`IMAGE_BANK` in data.js) + all collection photos, with filter buttons
+├── Image Bank    → every photo in one place (extra picks in `IMAGE_BANK` + all collection photos), with a Filter on the side
 ├── Shop          → coming soon
 ├── Photo Walks   → "Kolkata, honestly." (to be reworked)
 └── Privacy       → what the site keeps (almost nothing)
@@ -23,6 +23,7 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
   - New photo: put it in `images/` (resized, hidden data removed), then add `{ src: "images/file.jpg", w: …, h: …, ... }`.
   - `story:` adds a Story view; `private: true` keeps a photo off the site.
   - Image Bank: shows every collection photo by itself. Extra photos that are in no collection go in `IMAGE_BANK` (same fields); they show first, under "Picks".
+  - Image Bank Filter: the options are in `BANK_FILTERS` (data.js). Each photo has `tags: [...]`, e.g. `tags: ["bw", "architecture"]`; add an id to show the photo under that option.
   - **Rule:** no children's faces without a parent's OK, no private homes, nothing that shows where you live.
 - **`styles.css`**: colours (dark and light at the top; collection backgrounds under "ALBUM BACKGROUNDS").
 

@@ -194,8 +194,20 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .expo-more:hover { text-decoration: underline; }
 
 /* Image Bank: every photo in one place, with filter buttons on top */
-.bank-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.75rem; }
-.bank-filter .bar-pill { padding: .45rem 1rem; background: none; font: inherit; font-size: .82rem; cursor: pointer; }
+.bank { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.bank-side { position: sticky; top: calc(var(--hh, 84px) + 1.5rem); }
+.bank-side-title { color: var(--accent); font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 1rem; }
+.bank-filter-toggle { display: none; }
+.bank-filter-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.bank-filter-list button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; padding: .5rem .7rem;
+  background: none; border: 0; border-left: 1px solid var(--line); color: var(--soft); font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.bank-filter-list button .n { color: var(--muted); font-size: .75rem; }
+.bank-filter-list button:hover { color: var(--fg); border-left-color: var(--soft); }
+.bank-filter-list button.current { color: var(--fg); border-left: 2px solid var(--accent); background: var(--surface); }
+.bank-filter-list button.current .n { color: var(--accent); }
 .bank .wall { --row: 170px; --gap: 6px; }
 
 /* Album photos */
@@ -543,6 +555,21 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .story { gap: 1.5rem; }
   .story:nth-child(even) > figure { order: 0; }
   .wall, .collection-photos .wall, .bank .wall { --row: 120px; --gap: 4px; }
+  /* phones: the Filter becomes a button that opens the list */
+  .bank { display: block; }
+  .bank-side { position: relative; top: auto; z-index: 5; margin-bottom: 1.25rem; }
+  .bank-side-title { display: none; }
+  .bank-filter-toggle {
+    display: inline-flex; gap: .4rem; align-items: center; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px;
+    background: none; color: var(--fg); font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  .bank-filter-toggle b { color: var(--accent); font-weight: 500; }
+  .bank-filter-list {
+    display: none; position: absolute; left: 0; top: calc(100% + .5rem); min-width: 230px; padding: .4rem;
+    background: var(--bg); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45);
+  }
+  .filter-open .bank-filter-list { display: grid; }
+  .bank-filter-list button { padding: .7rem .8rem; }
   .lightbox.story-on.has-story { flex-direction: column; justify-content: flex-start; overflow-y: auto; gap: 1.25rem; padding: 4rem 1.25rem 5.5rem; }
   .lightbox.story-on.has-story figure { flex: none; }
   .lightbox.story-on.has-story img { max-width: 100%; max-height: 55vh; }
