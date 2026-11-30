@@ -166,10 +166,11 @@ const ALBUMS = [
 ];
 
 // ---------- IMAGE BANK (bank.html) ----------
-// The photos I like, kept separate from the collections (collection photos never show here).
-// Same fields as a collection photo:
+// The Image Bank shows these picks first, then every photo from every collection automatically.
+// Put photos here that you like but that aren't in any collection. Same fields as a collection photo:
 //   { src: "images/bank-01.jpg", w: 2000, h: 1333, shutter: "1/250s", aperture: "f/4", iso: "200", year: "2026", alt: "..." },
 const IMAGE_BANK = [
+  { src: "images/bank-01.jpg", w: 1518, h: 1259, shutter: "1/15s", aperture: "f/1.9", iso: "200", year: "2026", alt: "A tree lit against the dark night sky" },
 ];
 
 // ---------- PHOTO WALKS (we'll work on this section later) ----------
