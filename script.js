@@ -372,38 +372,46 @@ if (expoList) {
   };
 }
 
-// ---------- Image Bank: every photo in one place ----------
-// First the extra picks (IMAGE_BANK in data.js), then every photo of every collection.
-// Filter buttons at the top; the choice is kept in the address (bank.html#trains).
+// ---------- Image Bank: every photo in one place, with a Filter on the side ----------
+// First the extra picks (IMAGE_BANK), then every collection photo. The Filter (BANK_FILTERS in data.js)
+// shows only photos whose tags include that option. The choice is kept in the address (bank.html#bw).
+// Computers: the Filter sits in a column on the left. Phones: a "Filter" button opens the same list.
 const bankWall = $("#bank-photos");
 if (bankWall) {
   const picks = (typeof IMAGE_BANK !== "undefined" ? IMAGE_BANK : []).filter(p => !p.private);
-  const groups = (picks.length ? [{ id: "picks", title: "Picks", photos: picks }] : [])
-    .concat(ALBUMS.map(a => ({ id: a.id, title: a.title, photos: a.photos })));
+  const groups = (picks.length ? [{ title: "Picks", photos: picks }] : []).concat(ALBUMS);
   const all = groups.flatMap(g => g.photos.map(p => ({ p, g })));
-  const filter = $("#bank-filter");
-  filter.innerHTML = `<button type="button" class="bar-pill" data-id="">All <span class="n">${all.length}</span></button>` +
-    groups.map(g => `<button type="button" class="bar-pill" data-id="${esc(g.id)}">${esc(g.title)} <span class="n">${g.photos.length}</span></button>`).join("");
+  const filters = typeof BANK_FILTERS !== "undefined" ? BANK_FILTERS : [];
+  const count = id => (id ? all.filter(x => (x.p.tags || []).includes(id)).length : all.length);
+  const list = $("#bank-filter-list"), toggle = $("#bank-filter-toggle");
+  list.innerHTML = [{ id: "", label: "All" }, ...filters].map(f =>
+    `<li><button type="button" data-id="${esc(f.id)}">${esc(f.label)} <span class="n">${count(f.id)}</span></button></li>`).join("");
 
   function show() {
     const id = decodeURIComponent(location.hash.slice(1));
-    const pick = groups.some(g => g.id === id) ? id : "";
-    const list = pick ? all.filter(x => x.g.id === pick) : all;
-    $$(".bar-pill", filter).forEach(b => {
-      const on = b.dataset.id === pick;
+    const f = filters.find(x => x.id === id);
+    const shown = f ? all.filter(x => (x.p.tags || []).includes(f.id)) : all;
+    $$("button", list).forEach(b => {
+      const on = b.dataset.id === (f ? f.id : "");
       b.classList.toggle("current", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    $("#bank-count").textContent = `${list.length} photo${list.length === 1 ? "" : "s"}`;
-    const items = list.map(({ p, g }) => ({ ...exhibitionItems({ title: g.title, photos: [p] })[0], label: g.title }));
-    buildWall(bankWall, list.map(x => x.p), items);
+    toggle.innerHTML = `Filter${f ? `: <b>${esc(f.label)}</b>` : ""} <span aria-hidden="true">▾</span>`;
+    $("#bank-count").textContent = `${shown.length} photo${shown.length === 1 ? "" : "s"}${f ? " · " + f.label : ""}`;
+    const items = shown.map(({ p, g }) => ({ ...exhibitionItems({ title: g.title, photos: [p] })[0], label: g.title }));
+    buildWall(bankWall, shown.map(x => x.p), items);
   }
-  filter.addEventListener("click", e => {
-    const b = e.target.closest(".bar-pill");
+  list.addEventListener("click", e => {
+    const b = e.target.closest("button");
     if (!b) return;
-    const id = b.dataset.id;
-    if (id) location.hash = encodeURIComponent(id);
+    document.body.classList.remove("filter-open");
+    toggle.setAttribute("aria-expanded", "false");
+    if (b.dataset.id) location.hash = encodeURIComponent(b.dataset.id);
     else { history.replaceState(null, "", location.pathname + location.search); show(); }
+  });
+  toggle.addEventListener("click", () => {
+    const open = document.body.classList.toggle("filter-open");
+    toggle.setAttribute("aria-expanded", String(open));
   });
   window.addEventListener("hashchange", show);
   show();
