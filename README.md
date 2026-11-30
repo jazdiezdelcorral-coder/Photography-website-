@@ -9,9 +9,10 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
 │                   Shantiniketan hidden until they have real photos)
 │                   └── each opens its own page: main photo + details on the left, photo wall on the right (rest the mouse ~1s to see a photo big, click for full screen with settings,
 │                       Story button when a photo has a story), with its own background
-├── Photo Walks   → "Kolkata, honestly." (to be reworked)
 ├── Portfolio     → coming soon
+├── Image Bank    → the photos I like, separate from the collections (`IMAGE_BANK` in data.js)
 ├── Shop          → coming soon
+├── Photo Walks   → "Kolkata, honestly." (to be reworked)
 └── Privacy       → what the site keeps (almost nothing)
 ```
 
@@ -21,6 +22,7 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
   - Collection background (on its own page): `theme: "taxi" | "train" | "slow-shutter" | "red-earth"` (leave out for black & gold). Train collections also take `board:` text.
   - New photo: put it in `images/` (resized, hidden data removed), then add `{ src: "images/file.jpg", w: …, h: …, ... }`.
   - `story:` adds a Story view; `private: true` keeps a photo off the site.
+  - Image Bank: its own photos only, in `IMAGE_BANK` (same fields). Collection photos are never shown there.
   - **Rule:** no children's faces without a parent's OK, no private homes, nothing that shows where you live.
 - **`styles.css`**: colours (dark and light at the top; collection backgrounds under "ALBUM BACKGROUNDS").
 

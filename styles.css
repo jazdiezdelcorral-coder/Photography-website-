@@ -193,6 +193,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .expo-more { display: inline-block; margin-top: 1.5rem; color: var(--accent); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; }
 .expo-more:hover { text-decoration: underline; }
 
+/* Image Bank: the photos I like, separate from the collections */
+.bank .wall { --row: 170px; --gap: 6px; }
+
 /* Album photos */
 /* Photo wall: rows where every photo keeps its own shape (nothing is cropped).
    --row = target row height. JS sets --r (width ÷ height) on each photo once it loads. */
@@ -537,7 +540,7 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .incl-grid, .story, .contact-form .row { grid-template-columns: 1fr; }
   .story { gap: 1.5rem; }
   .story:nth-child(even) > figure { order: 0; }
-  .wall, .collection-photos .wall { --row: 120px; --gap: 4px; }
+  .wall, .collection-photos .wall, .bank .wall { --row: 120px; --gap: 4px; }
   .lightbox.story-on.has-story { flex-direction: column; justify-content: flex-start; overflow-y: auto; gap: 1.25rem; padding: 4rem 1.25rem 5.5rem; }
   .lightbox.story-on.has-story figure { flex: none; }
   .lightbox.story-on.has-story img { max-width: 100%; max-height: 55vh; }

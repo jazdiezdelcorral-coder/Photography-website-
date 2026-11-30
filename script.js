@@ -13,7 +13,7 @@ if (typeof ALBUMS !== "undefined") {
 }
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Collections"], ["walks", "walks.html", "Photo Walks"], ["portfolio", "portfolio.html", "Portfolio"], ["shop", "shop.html", "Shop"]];
+const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]];
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -369,6 +369,21 @@ if (expoList) {
     lbLabel(ALBUMS[expoIndex].title, true);
     return true;
   };
+}
+
+// ---------- Image Bank: the photos I like, kept apart from the collections ----------
+// Shows only the photos in IMAGE_BANK (data.js). Collection photos never appear here.
+const bankWall = $("#bank-photos");
+if (bankWall) {
+  const photos = (typeof IMAGE_BANK !== "undefined" ? IMAGE_BANK : []).filter(p => !p.private);
+  $("#bank-count").textContent = photos.length ? `${photos.length} photo${photos.length === 1 ? "" : "s"}` : "";
+  if (!photos.length) {
+    bankWall.outerHTML = `<p class="soon">Photos coming soon</p>`;
+  } else {
+    const items = exhibitionItems({ title: "Image Bank", photos });
+    lbLabel("Image Bank");
+    buildWall(bankWall, photos, items);
+  }
 }
 
 // ---------- Album page ----------
