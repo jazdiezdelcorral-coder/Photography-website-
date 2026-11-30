@@ -229,6 +229,12 @@ const IMAGE_BANK = [
   { src: "images/bank-46.jpg", w: 2000, h: 1999, shutter: "1/80s", aperture: "f/4", iso: "640", year: "2024", alt: "Black and white: an old man smoking by a pole as another man walks past the flower stalls", tags: ["bw"] },
   { src: "images/bank-47.jpg", w: 2000, h: 1124, shutter: "1/125s", aperture: "f/3.5", iso: "80", year: "2025", alt: "Black and white: a man resting among bamboo scaffolding", tags: ["bw"] },
   { src: "images/bank-48.jpg", w: 2000, h: 1059, shutter: "1/60s", aperture: "f/2.9", iso: "100", year: "2025", alt: "Black and white: an old woman at a loom, framed between two hands", tags: ["bw"] },
+  { src: "images/bank-49.jpg", w: 2000, h: 1913, shutter: "1/15s", aperture: "f/1.9", iso: "640", year: "2026", alt: "A pink-lit building at night, one figure standing by a lit window", tags: ["colour", "architecture"] },
+  { src: "images/bank-50.jpg", w: 1244, h: 1242, shutter: "1/50s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: a dark stormy sea, a city skyline low on the horizon", tags: ["bw"] },
+  { src: "images/bank-51.jpg", w: 1498, h: 2000, shutter: "1/10s", aperture: "f/1.9", iso: "1249", year: "2026", alt: "Night clouds piled over the sea, moonlit waves breaking on the shore", tags: ["colour"] },
+  { src: "images/bank-52.jpg", w: 2000, h: 2000, shutter: "1/500s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon over the sea at dusk, a small ship on the horizon", tags: ["colour"] },
+  { src: "images/bank-53.jpg", w: 1383, h: 1383, shutter: "1/400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon above red-lit clouds in a dark blue sky", tags: ["colour"] },
+  { src: "images/bank-54.jpg", w: 2000, h: 1498, shutter: "1/25s", aperture: "f/1.9", iso: "3200", year: "2026", alt: "Two people sitting on a dark beach, city towers lit up beyond", tags: ["colour"] },
 ];
 
 // ---------- PHOTO WALKS (we'll work on this section later) ----------
