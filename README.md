@@ -27,6 +27,10 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
   - **Rule:** no children's faces without a parent's OK, no private homes, nothing that shows where you live.
 - **`styles.css`**: colours (dark and light at the top; collection backgrounds under "ALBUM BACKGROUNDS").
 
+## Previews (keeps the site fast)
+Grids and strips show small copies of each photo from `images/t/`; the full-size photo only loads when someone opens it.
+After adding or changing any photo, run `python3 tools/make-thumbs.py`. The check below fails if a preview is missing.
+
 ## Before every publish
 Run `python3 tools/check-site.py`. It fails if a photo still has hidden data (like GPS), a file is missing, or a page loads something from an unknown website. It warns about placeholders still in. See `MAINTENANCE.md` for the monthly and yearly checklist.
 
