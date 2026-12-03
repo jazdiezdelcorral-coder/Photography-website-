@@ -211,6 +211,16 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .bank-filter-list button.current .n { color: var(--accent); }
 .bank .wall { --row: 170px; --gap: 6px; }
 .portfolio .wall { --row: 260px; --gap: 8px; }
+/* Home page sections: Portfolio, Collections, Image Bank, Photo Walks */
+.home-block + .home-block { border-top: 1px solid var(--line); }
+.home-head { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: .25rem 1.25rem; margin-bottom: 2.25rem; }
+.home-head .eyebrow { margin: 0; }
+.home-head h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; }
+.home-head h2 a:hover { color: var(--accent); }
+.home-head .expo-more, .home-head .home-btn { margin: 0; justify-self: end; }
+.home-sub { grid-column: 2 / 3; color: var(--soft); max-width: 52ch; }
+.home-head .expo-more, .home-head .home-btn { grid-column: 3; grid-row: 1; }
+#home-bank, .home-block #portfolio-photos { --row: 220px; }
 
 /* Album photos */
 /* Photo wall: rows where every photo keeps its own shape (nothing is cropped).
@@ -556,7 +566,9 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .incl-grid, .story, .contact-form .row { grid-template-columns: 1fr; }
   .story { gap: 1.5rem; }
   .story:nth-child(even) > figure { order: 0; }
-  .wall, .collection-photos .wall, .bank .wall, .portfolio .wall { --row: 120px; --gap: 4px; }
+  .wall, .collection-photos .wall, .bank .wall, .portfolio .wall, #home-bank, .home-block #portfolio-photos { --row: 120px; --gap: 4px; }
+  .home-head { grid-template-columns: 1fr; margin-bottom: 1.5rem; }
+  .home-sub, .home-head .expo-more, .home-head .home-btn { grid-column: 1; grid-row: auto; justify-self: start; }
   /* phones: the Filter becomes a button that opens the list */
   .bank { display: block; }
   .bank-side { position: relative; top: auto; z-index: 5; margin-bottom: 1.25rem; }

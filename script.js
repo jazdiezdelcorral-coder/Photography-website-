@@ -370,7 +370,7 @@ if (expoList) {
   });
   // Full screen carries on into the next collection (and back), without leaving the page
   lbEdge = d => {
-    if (ALBUMS.length < 2) return false;
+    if (ALBUMS.length < 2 || !all.includes(lbItems)) return false; // only when a collection is open
     expoIndex = (expoIndex + d + ALBUMS.length) % ALBUMS.length;
     lbItems = all[expoIndex];
     lbShow(d > 0 ? 0 : lbItems.length - 1);
@@ -429,7 +429,14 @@ const portfolioWall = $("#portfolio-photos");
 if (portfolioWall && typeof PORTFOLIO !== "undefined") {
   const photos = PORTFOLIO.filter(p => !p.private);
   lbLabel("Portfolio");
-  buildWall(portfolioWall, photos, exhibitionItems({ title: "Portfolio", photos }));
+  buildWall(portfolioWall, photos, exhibitionItems({ title: "Portfolio", photos }).map(it => ({ ...it, label: "Portfolio" })));
+}
+
+// ---------- Home page: a taste of the Image Bank (its first 12 photos) ----------
+const homeBank = $("#home-bank");
+if (homeBank && typeof IMAGE_BANK !== "undefined") {
+  const photos = IMAGE_BANK.filter(p => !p.private).slice(0, 12);
+  buildWall(homeBank, photos, exhibitionItems({ title: "Image Bank", photos }).map(it => ({ ...it, label: "Image Bank" })));
 }
 
 // ---------- Album page ----------
