@@ -218,6 +218,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .home-head h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.05; }
 .home-head h2 a:hover { color: var(--accent); }
 .home-head .expo-more, .home-head .home-btn { margin: 0; justify-self: end; }
+.home-head-plain { display: block; }
 .home-sub { grid-column: 2 / 3; color: var(--soft); max-width: 52ch; }
 .home-head .expo-more, .home-head .home-btn { grid-column: 3; grid-row: 1; }
 #home-bank, .home-block #portfolio-photos { --row: 220px; }
