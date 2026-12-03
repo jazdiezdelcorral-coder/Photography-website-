@@ -141,7 +141,7 @@ const ALBUMS = [
       { src: "images/streets-of-kolkata-03.jpg", w: 2000, h: 1999, shutter: "1/640s", aperture: "f/4", iso: "640", year: "2024", alt: "A man standing waist-deep in the river, ripples around him, in sepia", tags: ["bw"] },
       { src: "images/streets-of-kolkata-04.jpg", w: 2000, h: 2000, shutter: "1/250s", aperture: "f/6.3", iso: "1600", year: "2024", alt: "Black and white: an old woman wrapped in a shawl beneath a tarpaulin", tags: ["bw"] },
       { src: "images/streets-of-kolkata-05.jpg", w: 2000, h: 1082, shutter: "1/160s", aperture: "f/4", iso: "640", year: "2024", alt: "Black and white: a man smiling to himself under hanging cloth", tags: ["bw"] },
-      { src: "images/streets-of-kolkata-06.jpg", w: 2000, h: 1590, shutter: "1/35s", aperture: "f/1.9", iso: "567", year: "2025", alt: "An old man with a cane sitting on a step in a lane lit orange at night", tags: ["colour"] },
+      { src: "images/streets-of-kolkata-06.jpg", w: 2000, h: 1500, shutter: "1/35s", aperture: "f/1.9", iso: "567", year: "2025", alt: "An old man with a cane sitting on a step in a lane lit orange at night", tags: ["colour"] },
       { src: "images/streets-of-kolkata-07.jpg", w: 2000, h: 1873, shutter: "1/100s", aperture: "f/1.9", iso: "67", year: "2025", alt: "A woman leaning on the rail at the top of a lit metro stairway", tags: ["colour"] },
       { src: "images/streets-of-kolkata-08.jpg", w: 2000, h: 1333, shutter: "1/125s", aperture: "f/6.3", iso: "400", year: "2026", alt: "Black and white: a taxi driver reading the newspaper at the wheel", tags: ["bw"] },
       { src: "images/streets-of-kolkata-09.jpg", w: 2000, h: 1331, shutter: "1/500s", aperture: "f/6.3", iso: "400", year: "2026", alt: "Black and white: a man holding his head as he walks past shop shutters", tags: ["bw"] },
@@ -163,6 +163,21 @@ const ALBUMS = [
       { src: "https://picsum.photos/id/1047/800/1000?grayscale", title: "Haat, late afternoon" },
     ],
   },
+];
+
+// ---------- PORTFOLIO (portfolio.html) ----------
+// The photos I'm proudest of, in the order they appear. To add one, copy its line from a
+// collection or the Image Bank above (or add a new photo the usual way) and put it where you want it.
+const PORTFOLIO = [
+  { src: "images/thailand-03.jpg", w: 2000, h: 1504, shutter: "1/6s", aperture: "f/2.2", iso: "319", year: "2026", alt: "A tuk-tuk driver checking his phone at dusk while traffic blurs past" },
+  { src: "images/thailand-04.jpg", w: 1979, h: 2000, shutter: "1/250s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Looking up past two walls at a temple tower, in sepia" },
+  { src: "images/thailand-10.jpg", w: 1504, h: 2000, year: "2026", alt: "Black and white: looking up a ribbed stairwell to a skylight" },
+  { src: "images/trains-06.jpg", w: 2000, h: 1994, shutter: "1/800s", aperture: "f/1.9", iso: "125", year: "2026", alt: "Orange light falling across coach windows" },
+  { src: "images/bank-01.jpg", w: 1518, h: 1259, shutter: "1/15s", aperture: "f/1.9", iso: "200", year: "2026", alt: "A tree lit against the dark night sky" },
+  { src: "images/streets-of-kolkata-06.jpg", w: 2000, h: 1500, shutter: "1/35s", aperture: "f/1.9", iso: "567", year: "2025", alt: "An old man with a cane sitting on a step in a lane lit orange at night" },
+  { src: "images/streets-of-kolkata-03.jpg", w: 2000, h: 1999, shutter: "1/640s", aperture: "f/4", iso: "640", year: "2024", alt: "A man standing waist-deep in the river, ripples around him, in sepia" },
+  { src: "images/portfolio-01.jpg", w: 1179, h: 1267, shutter: "1/800s", aperture: "f/1.9", iso: "50", year: "2024", alt: "Black and white: a girl peering out of a bus window, her hand at her face" },
+  { src: "images/trains-02.jpg", w: 2000, h: 1500, shutter: "1/8s", aperture: "f/1.9", iso: "500", year: "2024", alt: "A man looks back as a train blurs past the platform at night" },
 ];
 
 // ---------- IMAGE BANK FILTERS (bank.html) ----------

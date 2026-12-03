@@ -24,14 +24,22 @@
   <header class="site-header"></header>
 
   <main id="main" class="page">
-    <section class="page-head">
+    <section class="page-head wide">
       <p class="eyebrow">Portfolio</p>
       <h1>Who I am.</h1>
-      <p class="lede">About me, exhibitions, and the work I've done.</p>
-      <p class="soon">Coming soon</p>
+      <p class="lede">A small selection of the work I'm proudest of.</p>
+    </section>
+    <section class="section expo-section portfolio">
+      <div class="wall" id="portfolio-photos"></div>
     </section>
   </main>
   <footer class="site-footer"></footer>
+  <div class="lightbox" hidden>
+    <button class="lb-close" aria-label="Close">&times;</button>
+    <button class="lb-prev" aria-label="Previous photo"></button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button class="lb-next" aria-label="Next photo"></button>
+  </div>
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>

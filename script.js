@@ -424,6 +424,14 @@ if (bankWall) {
   show();
 }
 
+// ---------- Portfolio: my chosen photos (PORTFOLIO in data.js) ----------
+const portfolioWall = $("#portfolio-photos");
+if (portfolioWall && typeof PORTFOLIO !== "undefined") {
+  const photos = PORTFOLIO.filter(p => !p.private);
+  lbLabel("Portfolio");
+  buildWall(portfolioWall, photos, exhibitionItems({ title: "Portfolio", photos }));
+}
+
 // ---------- Album page ----------
 const albumPhotos = $("#album-photos");
 if (albumPhotos) {

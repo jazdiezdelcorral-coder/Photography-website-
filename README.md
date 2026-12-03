@@ -9,7 +9,7 @@ Home              → name (tap it: "Who's this?"), then the collections (main p
 │                   Shantiniketan hidden until they have real photos)
 │                   └── each opens its own page: main photo + details on the left, photo wall on the right (rest the mouse ~1s to see a photo big, click for full screen with settings,
 │                       Story button when a photo has a story), with its own background
-├── Portfolio     → coming soon
+├── Portfolio     → my chosen photos (`PORTFOLIO` in data.js, in the order shown)
 ├── Image Bank    → every photo in one place (extra picks in `IMAGE_BANK` + all collection photos), with a Filter on the side
 ├── Shop          → coming soon
 ├── Photo Walks   → "Kolkata, honestly." (to be reworked)
