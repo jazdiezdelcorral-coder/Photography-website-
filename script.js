@@ -5,7 +5,15 @@ const settings = p => [p.shutter, p.aperture, p.iso && "ISO " + p.iso, p.focal, 
 const pad = n => String(n).padStart(2, "0");
 // The small preview copy of a photo (images/t/…, made by tools/make-thumbs.py). Grids and strips use it;
 // the full-size photo only loads when someone opens it full screen.
-const thumb = src => (/^images\/[^/]+\.jpg$/.test(src || "") ? src.replace("images/", "images/t/") : src);
+const sized = folder => src => (/^images\/[^/]+\.jpg$/.test(src || "") ? src.replace("images/", `images/${folder}/`) : src);
+const thumb = sized("t");  // 900px: photo walls and main photos
+const tiny = sized("s");   // 300px: small strips and pills
+// Full screen: use the 1400px copy when that is already as sharp as the screen can show
+// (phones and ordinary laptops), and the full photo only on big, sharp screens
+const fullFor = src => {
+  const need = Math.max(innerWidth * 0.88, innerHeight * 0.78) * Math.min(devicePixelRatio || 1, 2);
+  return need <= 1500 ? sized("m")(src) : src;
+};
 // If a preview is ever missing, quietly show the full photo instead.
 document.addEventListener("error", e => {
   const img = e.target;
@@ -127,10 +135,26 @@ function lbStep(d) {
   if ((j < 0 || j >= lbItems.length) && lbEdge && lbEdge(d)) return;
   lbShow(j);
 }
+// Photos already fetched for full screen, so moving between them is instant
+const lbReady = new Set();
+function lbFetch(src) {
+  if (!src || lbReady.has(src)) return Promise.resolve();
+  const im = new Image();
+  im.src = src;
+  return (im.decode ? im.decode() : new Promise(r => (im.onload = r))).catch(() => {}).then(() => lbReady.add(src));
+}
+let lbToken = 0;
 function lbShow(i) {
   lbIndex = (i + lbItems.length) % lbItems.length;
   const it = lbItems[lbIndex];
-  $("img", lb).src = it.src;
+  const full = fullFor(it.src), img = $("img", lb), t = ++lbToken;
+  if (lbReady.has(full)) img.src = full;
+  else {
+    img.src = thumb(it.src);                       // the preview is already loaded: show it at once
+    lbFetch(full).then(() => { if (t === lbToken) img.src = full; }); // then swap in the sharp one
+  }
+  // get the photos either side ready too
+  [1, -1, 2].forEach(d => lbFetch(fullFor(lbItems[(lbIndex + d + lbItems.length) % lbItems.length].src)));
   $("img", lb).alt = it.alt || "";
   $("figcaption", lb).innerHTML = it.caption || "";
   $(".lb-text", lb).innerHTML = it.story || "";
@@ -230,7 +254,7 @@ const peek = (() => {
   // step 2: the whole screen
   function showFull(srcs, i) {
     const t = ++token;
-    if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(thumb(src))}" data-full="${esc(src)}" alt="">`).join(""); }
+    if (list !== srcs) { list = srcs; film.innerHTML = srcs.map(src => `<img src="${esc(tiny(src))}" data-full="${esc(src)}" alt="">`).join(""); }
     [...film.children].forEach((f, j) => f.classList.toggle("on", j === i));
     const next = new Image();
     next.src = srcs[i];
@@ -352,7 +376,7 @@ if (expoList) {
         <p class="expo-when">${esc([a.when, a.photos.length + " photos"].filter(Boolean).join(" · "))}</p>
         ${a.description ? `<p class="expo-desc">${esc(a.description)}</p>` : ""}
         <div class="expo-strip" role="list" aria-label="${esc(a.title)}: all photos">
-          ${a.photos.map((p, j) => `<button type="button" role="listitem" class="expo-thumb" data-e="${i}" data-i="${j}" aria-label="Open photo ${j + 1} of ${a.photos.length} full screen"><img loading="lazy" decoding="async" src="${esc(thumb(p.src))}" data-full="${esc(p.src)}" alt=""></button>`).join("")}
+          ${a.photos.map((p, j) => `<button type="button" role="listitem" class="expo-thumb" data-e="${i}" data-i="${j}" aria-label="Open photo ${j + 1} of ${a.photos.length} full screen"><img loading="lazy" decoding="async" src="${esc(tiny(p.src))}" data-full="${esc(p.src)}" alt=""></button>`).join("")}
         </div>
         <a class="expo-more" href="${href}">See them all <span aria-hidden="true">→</span></a>
       </div>
@@ -451,7 +475,7 @@ if (albumPhotos) {
     ALBUMS.map((a, i) => {
       const cover = a.photos[a.cover || 0] || a.photos[0];
       return `<a class="bar-pill" href="#${encodeURIComponent(a.id)}" data-id="${esc(a.id)}">
-        ${cover ? `<img src="${esc(thumb(cover.src))}" data-full="${esc(cover.src)}" alt="">` : ""}<span class="n">${pad(i + 1)}</span>${esc(a.title)}</a>`;
+        ${cover ? `<img src="${esc(tiny(cover.src))}" data-full="${esc(cover.src)}" alt="">` : ""}<span class="n">${pad(i + 1)}</span>${esc(a.title)}</a>`;
     }).join("");
 
   // Arrows appear only when the albums don't all fit

@@ -43,7 +43,7 @@ def check_images():
     except ImportError:
         errors.append("Pillow is not installed, so photos can't be checked (pip install pillow)")
         return
-    for path in sorted(glob.glob("images/*.*") + glob.glob("images/t/*")):
+    for path in sorted(glob.glob("images/*.*") + glob.glob("images/[stm]/*")):
         if os.path.basename(path).startswith("."):
             continue
         raw = open(path, "rb").read()
@@ -59,8 +59,10 @@ def check_images():
         except Exception as e:
             errors.append(f"{path}: can't be read as an image ({e})")
             continue
+        # look for hidden-data markers only in the file's header blocks, not in the picture data itself
+        head = raw[:raw.find(b"\xff\xda")] if b"\xff\xda" in raw[:65536] else raw[:65536]
         for marker, name in ((b"http://ns.adobe.com/xap", "XMP"), (b"Photoshop 3.0", "IPTC"), (b"GPS", "GPS text")):
-            if marker in raw[:65536] and name not in " ".join(found):
+            if marker in head and name not in " ".join(found):
                 found.append(name)
         if found:
             errors.append(f"{path}: hidden data inside ({', '.join(sorted(set(found)))}). Re-save it clean before publishing")
@@ -93,11 +95,12 @@ def check_text_and_hosts():
 def check_previews():
     """Every photo needs its small preview in images/t/ (made by tools/make-thumbs.py)."""
     for path in sorted(glob.glob("images/*.jpg")):
-        t = os.path.join("images/t", os.path.basename(path))
-        if not os.path.exists(t):
-            errors.append(f"{path}: no preview copy yet. Run python3 tools/make-thumbs.py")
-        elif os.path.getmtime(t) < os.path.getmtime(path):
-            errors.append(f"{path}: changed since its preview was made. Run python3 tools/make-thumbs.py")
+        for folder in ("s", "t", "m"):
+            t = os.path.join("images", folder, os.path.basename(path))
+            if not os.path.exists(t):
+                errors.append(f"{path}: no {folder}/ copy yet. Run python3 tools/make-thumbs.py")
+            elif os.path.getmtime(t) < os.path.getmtime(path):
+                errors.append(f"{path}: changed since its {folder}/ copy was made. Run python3 tools/make-thumbs.py")
 
 
 def check_files_exist():
