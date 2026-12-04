@@ -3,8 +3,11 @@
 
     python3 tools/make-thumbs.py
 
-For every photo in images/ it writes images/t/<same name>, 900px on the long side, with no hidden data.
-Full-size photos are only loaded when someone opens a photo full screen.
+For every photo in images/ it writes three smaller copies, all with no hidden data:
+  images/s/<name>  300px  - tiny strips, menu pills, the row under the full-screen preview
+  images/t/<name>  900px  - photo walls and main photos
+  images/m/<name> 1400px  - full screen on phones
+Full-size photos are only loaded in full screen on bigger screens.
 Run it every time you add or change a photo (tools/check-site.py fails if a preview is missing).
 """
 import glob
@@ -13,22 +16,23 @@ from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-os.makedirs("images/t", exist_ok=True)
-
+SIZES = {"s": (300, 75), "t": (900, 78), "m": (1400, 80)}
 made = 0
-for src in sorted(glob.glob("images/*.jpg")):
-    out = os.path.join("images/t", os.path.basename(src))
-    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
-        continue
-    with Image.open(src) as im:
-        im = ImageOps.exif_transpose(im).convert("RGB")
-        im.thumbnail((900, 900), Image.LANCZOS)
-        clean = Image.new("RGB", im.size)
-        clean.paste(im)
-        clean.save(out, "JPEG", quality=78, optimize=True, progressive=True)
-    made += 1
-# remove previews whose photo is gone
-for t in glob.glob("images/t/*.jpg"):
-    if not os.path.exists(os.path.join("images", os.path.basename(t))):
-        os.remove(t)
-print(f"Made {made} new preview(s); images/t/ now has {len(glob.glob('images/t/*.jpg'))}.")
+for folder, (px, q) in SIZES.items():
+    os.makedirs(f"images/{folder}", exist_ok=True)
+    for src in sorted(glob.glob("images/*.jpg")):
+        out = os.path.join(f"images/{folder}", os.path.basename(src))
+        if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
+            continue
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((px, px), Image.LANCZOS)
+            clean = Image.new("RGB", im.size)
+            clean.paste(im)
+            clean.save(out, "JPEG", quality=q, optimize=True, progressive=True)
+        made += 1
+    # remove copies whose photo is gone
+    for t in glob.glob(f"images/{folder}/*.jpg"):
+        if not os.path.exists(os.path.join("images", os.path.basename(t))):
+            os.remove(t)
+print(f"Made {made} new copies; images/s, images/t and images/m are up to date.")
