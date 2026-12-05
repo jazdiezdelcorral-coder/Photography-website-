@@ -252,7 +252,6 @@ const IMAGE_BANK = [
   { src: "images/bank-54.jpg", w: 2000, h: 1498, shutter: "1/25s", aperture: "f/1.9", iso: "3200", year: "2026", alt: "Two people sitting on a dark beach, city towers lit up beyond", tags: ["colour"] },
   { src: "images/bank-55.jpg", w: 1498, h: 2000, shutter: "2.5s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: palm fronds blurred against the night sky", tags: ["bw", "slow"] },
   { src: "images/bank-56.jpg", w: 2000, h: 1125, shutter: "1/1400s", aperture: "f/1.7", iso: "100", year: "2023", alt: "Black and white: a woman shading her eyes as autos wait behind her", tags: ["bw"] },
-  { src: "images/bank-57.jpg", w: 2000, h: 1333, shutter: "1/13s", aperture: "f/4", iso: "200", year: "2026", alt: "A woman in a blue saree leaning on a painted mud wall, bamboo blurred beside her", tags: ["colour", "slow"] },
   { src: "images/bank-58.jpg", w: 2000, h: 1067, shutter: "1/40s", aperture: "f/8", iso: "100", year: "2026", alt: "Black and white: a man in a white shawl sitting in an arched niche", tags: ["bw", "architecture"] },
   { src: "images/bank-59.jpg", w: 2000, h: 1333, shutter: "1/160s", aperture: "f/8", iso: "400", year: "2026", alt: "Black and white: feet and a reflection crossing a puddle", tags: ["bw"] },
   { src: "images/bank-60.jpg", w: 2000, h: 1333, shutter: "1/320s", aperture: "f/8", iso: "400", year: "2026", alt: "Black and white: a man crouched at the water's edge on the ghat steps", tags: ["bw"] },
