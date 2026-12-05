@@ -250,6 +250,18 @@ const IMAGE_BANK = [
   { src: "images/bank-52.jpg", w: 2000, h: 2000, shutter: "1/500s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon over the sea at dusk, a small ship on the horizon", tags: ["colour"] },
   { src: "images/bank-53.jpg", w: 1383, h: 1383, shutter: "1/400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon above red-lit clouds in a dark blue sky", tags: ["colour"] },
   { src: "images/bank-54.jpg", w: 2000, h: 1498, shutter: "1/25s", aperture: "f/1.9", iso: "3200", year: "2026", alt: "Two people sitting on a dark beach, city towers lit up beyond", tags: ["colour"] },
+  { src: "images/bank-55.jpg", w: 1498, h: 2000, shutter: "2.5s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: palm fronds blurred against the night sky", tags: ["bw", "slow"] },
+  { src: "images/bank-56.jpg", w: 2000, h: 1125, shutter: "1/1400s", aperture: "f/1.7", iso: "100", year: "2023", alt: "Black and white: a woman shading her eyes as autos wait behind her", tags: ["bw"] },
+  { src: "images/bank-57.jpg", w: 2000, h: 1333, shutter: "1/13s", aperture: "f/4", iso: "200", year: "2026", alt: "A woman in a blue saree leaning on a painted mud wall, bamboo blurred beside her", tags: ["colour", "slow"] },
+  { src: "images/bank-58.jpg", w: 2000, h: 1067, shutter: "1/40s", aperture: "f/8", iso: "100", year: "2026", alt: "Black and white: a man in a white shawl sitting in an arched niche", tags: ["bw", "architecture"] },
+  { src: "images/bank-59.jpg", w: 2000, h: 1333, shutter: "1/160s", aperture: "f/8", iso: "400", year: "2026", alt: "Black and white: feet and a reflection crossing a puddle", tags: ["bw"] },
+  { src: "images/bank-60.jpg", w: 2000, h: 1333, shutter: "1/320s", aperture: "f/8", iso: "400", year: "2026", alt: "Black and white: a man crouched at the water's edge on the ghat steps", tags: ["bw"] },
+  { src: "images/bank-61.jpg", w: 2000, h: 2000, shutter: "1/2500s", aperture: "f/5", iso: "1000", year: "2024", alt: "Black and white: men carrying a Durga idol on their shoulders", tags: ["bw"] },
+  { src: "images/bank-62.jpg", w: 2000, h: 1500, shutter: "1/80s", aperture: "f/1.9", iso: "320", year: "2024", alt: "A seller under a single bulb among plastic goods at a night market", tags: ["colour"] },
+  { src: "images/bank-63.jpg", w: 1879, h: 1879, shutter: "1/500s", aperture: "f/14", iso: "250", year: "2023", alt: "Black and white: a boat on a moonlit river", tags: ["bw"] },
+  { src: "images/bank-64.jpg", w: 2000, h: 1500, shutter: "1/50s", aperture: "f/1.7", iso: "141", year: "2022", alt: "Tower blocks with lit windows under an orange sky", tags: ["colour", "architecture"] },
+  { src: "images/bank-65.jpg", w: 2000, h: 2000, shutter: "1/50s", aperture: "f/1.7", iso: "83", year: "2022", alt: "A lattice radio tower with a red light in green haze", tags: ["colour", "architecture"] },
+  { src: "images/bank-66.jpg", w: 2000, h: 2000, shutter: "1/340s", aperture: "f/1.9", iso: "50", year: "2024", alt: "A figure seen through a hanging cloth, an arch behind, in sepia", tags: ["bw"] },
 ];
 
 // ---------- PHOTO WALKS (we'll work on this section later) ----------
