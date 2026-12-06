@@ -3,14 +3,6 @@
 {
   "name": "aupazalba",
   "compatibility_date": "2026-11-01",
-  // Your own domain. Cloudflare connects these by itself on each deploy
-  // (the domain must be in the same Cloudflare account).
-  "routes": [
-    { "pattern": "aupazalba.com", "custom_domain": true },
-    { "pattern": "www.aupazalba.com", "custom_domain": true }
-  ],
-  // Keep the old workers.dev address working too.
-  "workers_dev": true,
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page",
