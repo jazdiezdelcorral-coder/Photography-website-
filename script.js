@@ -72,6 +72,9 @@ $$("[data-site]").forEach(el => {
   else if (k === "email") { el.textContent = SITE.email; if (el.tagName === "A") el.href = "mailto:" + SITE.email; }
   else el.textContent = SITE[k];
 });
+// Home: "20. Kolkata." on one line, "Always carrying a camera." under it
+const heroSub = $(".hero-top .hero-sub");
+if (heroSub) heroSub.innerHTML = esc(SITE.tagline).replace(/^(.*?\.\s.*?\.)\s+/, "$1<br>");
 $$("form[action^='mailto:']").forEach(f => (f.action = "mailto:" + SITE.email));
 
 // remember the header's height so sticky bars can sit right under it
