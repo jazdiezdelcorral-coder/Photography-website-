@@ -59,7 +59,8 @@ $("#test").onclick = async () => {
 };
 $("#send").onclick = async () => {
   const typed = prompt("This sends the letter to all your readers. It can't be undone.\n\nType SEND to go ahead:");
-  if (typed !== "SEND") return say($("#msg"), "Cancelled. Nothing was sent.");
+  // Phone keyboards turn SEND into "Send" or add a space, so accept those too.
+  if ((typed || "").trim().toUpperCase() !== "SEND") return say($("#msg"), typed === null ? "Cancelled. Nothing was sent." : "Cancelled: you need to type the word SEND. Nothing was sent.");
   say($("#msg"), "Sending…");
   const d = await api("send", { ...letter(), confirm: "SEND" });
   if (d.ok) {
