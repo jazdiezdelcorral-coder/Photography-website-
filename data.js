@@ -18,11 +18,11 @@ const SITE = {
   email: "you@example.com",
   instagram: "https://instagram.com/",
   whatsapp: "910000000000", // 91 + your number, no spaces or +
-  // The free email letter (sign-up box on the home page). Emails are collected and sent by Kit (kit.com).
+  // The free email letter (sign-up box on the home page). Emails are kept and sent by the site itself
+  // (worker.js). Write and send letters at aupazalba.com/desk.
   newsletter: {
     name: "Aúpa's letter",
     pitch: "Twice a month, I send you one photo I really like and the story behind why I picked it.",
-    kitFormId: "", // paste your Kit form's number here; until then the box says "Sign-ups open soon"
   },
 };
 

@@ -1,11 +1,31 @@
-// Cloudflare settings: the site is plain files, served as they are (no build step).
-// "Create app" → Import repository runs `npx wrangler deploy`, which reads this file.
+// Cloudflare settings. Pages and photos are plain files, served as they are (no build step).
+// worker.js is the small server for "Aúpa's letter": sign-up, confirm, unsubscribe and the letter desk.
+// Cloudflare runs `npx wrangler deploy` on every merge, which reads this file.
 {
   "name": "aupazalba",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    // Only these addresses go to worker.js; everything else is a plain file.
+    "run_worker_first": ["/api/*", "/letter/*"]
+  },
+  // The readers list. Cloudflare creates this database by itself on the first deploy.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "aupazalba-letter" }
+  ],
+  // Once a day (03:17 UTC): delete unconfirmed sign-ups and anything past its keep date.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "SITE_URL": "https://aupazalba.com",
+    "LETTER_NAME": "Aúpa's letter",
+    "LETTER_FROM": "Aúpa <letter@aupazalba.com>",
+    "DAILY_LIMIT": "90" // Resend's free plan: 100 emails a day. 10 kept spare for confirmation emails.
+  },
+  // Secrets (RESEND_API_KEY, DESK_PASSWORD, DESK_EMAIL) are typed in Cloudflare, never in this file.
+  "keep_vars": true
 }

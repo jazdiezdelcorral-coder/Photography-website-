@@ -23,3 +23,24 @@ A short list. Tick it off; it takes minutes.
 - [ ] Remove `picsum.photos` from the security line at the top of each page.
 - [ ] Make Google able to find you: remove the `noindex` line from every page, the `X-Robots-Tag` line in `_headers`, and delete `robots.txt`.
 - [ ] Connect the letter: put your Kit form number in `data.js`.
+
+## Aúpa's letter (email sign-up and sending)
+
+How it works: `worker.js` keeps the readers list in a Cloudflare D1 database (`aupazalba-letter`, created by
+itself on the first deploy) and sends emails through Resend (resend.com).
+
+**One-time setup**
+1. resend.com: make a free account, add the domain `aupazalba.com` (use "Sign in to Cloudflare" so the DNS
+   records are added for you), turn **off** open and click tracking, and create an API key ("Sending access").
+2. Cloudflare → Aupa Zalba → Workers & Pages → aupazalba → Settings → Variables and Secrets → add three **Secrets**:
+   `RESEND_API_KEY` (the key), `DESK_PASSWORD` (a long password only you know), `DESK_EMAIL` (your own email).
+3. The sign-up box on the home page opens by itself once the key and email are there.
+
+**Sending a letter:** open aupazalba.com/desk → password → subject, photo, text → "Send me a test" → check it on
+your phone → "Send to everyone" → type SEND.
+
+**Limits:** Resend's free plan sends 100 emails a day. The desk sends up to 90 a day; with more readers, press
+"Send to the rest" the next day, or move to a paid plan.
+
+**Never** put the key or password in this repository, a chat or a screenshot. If one leaks: delete it in Resend
+(or change the password in Cloudflare) and make a new one.

@@ -88,22 +88,39 @@ const toggle = $(".nav-toggle"), nav = $(".nav");
 toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", nav.classList.toggle("open")));
 
 // ---------- "Aúpa's letter" sign-up (home page) ----------
-// The site can't store emails itself: the form sends them straight to Kit, which keeps the list,
-// sends the confirmation email and handles unsubscribing.
+// The email goes to the site's own small server (worker.js). It sends a "confirm" email;
+// only people who press Confirm get letters.
 const letterForm = $("#letter-form");
 if (letterForm) {
   const nl = SITE.newsletter || {};
   $("#letter-name").textContent = nl.name || "Newsletter";
   $("#letter-pitch").textContent = nl.pitch || "";
-  const id = String(nl.kitFormId || "").trim();
-  if (/^\d+$/.test(id)) {
-    letterForm.action = `https://app.kit.com/forms/${id}/subscriptions`;
-  } else {
-    // Not connected yet: don't let anyone type an email that would go nowhere
-    $("#letter-email").disabled = true;
-    $("#letter-submit").disabled = true;
-    $("#letter-small").textContent = "Sign-ups open soon.";
-  }
+  const email = $("#letter-email"), btn = $("#letter-submit"), small = $("#letter-small");
+  const closed = () => { email.disabled = true; btn.disabled = true; small.textContent = "Sign-ups open soon."; };
+  fetch("/api/letter/status").then(r => r.json()).then(d => { if (!d.open) closed(); }).catch(closed);
+  letterForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    btn.disabled = true;
+    small.classList.remove("ok");
+    small.textContent = "Sending…";
+    try {
+      const r = await fetch("/api/letter/subscribe", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.value, website: letterForm.website.value }),
+      });
+      if (r.ok) {
+        small.classList.add("ok");
+        small.textContent = "Almost done: check your inbox and press Confirm in the email.";
+        email.value = "";
+      } else {
+        const d = await r.json().catch(() => ({}));
+        small.textContent = d.error === "email" ? "That email doesn't look right. Check it and try again."
+          : d.error === "slow" ? "Too many tries. Please wait a little and try again."
+          : d.error === "not_open" ? "Sign-ups open soon." : "Something went wrong. Please try again.";
+      }
+    } catch { small.textContent = "No connection. Please try again."; }
+    btn.disabled = false;
+  });
 }
 
 // ---------- "Who's this?" pop-up (tap the name on the home page) ----------
