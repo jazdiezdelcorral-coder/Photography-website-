@@ -346,8 +346,11 @@ const letterName = env => env.LETTER_NAME || "Aúpa's letter";
 const siteUrl = (env, url) => env.SITE_URL || url.origin;
 
 function sameOrigin(request, url) {
+  // Some browsers and in-app email browsers send "Origin: null" for a form on the page itself,
+  // so fall back to Sec-Fetch-Site; a forged form on another site is still refused.
   const o = request.headers.get("Origin");
-  return o ? o === url.origin : (request.headers.get("Sec-Fetch-Site") || "same-origin") === "same-origin";
+  if (o && o !== "null") return o === url.origin;
+  return (request.headers.get("Sec-Fetch-Site") || "same-origin") === "same-origin";
 }
 async function loggedIn(request, env) {
   if (!env.DESK_PASSWORD) return false;
@@ -375,7 +378,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<"
 
 const SECURITY = {
   "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin", // "no-referrer" made browsers send Origin: null and the Confirm button failed
   "X-Robots-Tag": "noindex, nofollow",
   "Strict-Transport-Security": "max-age=31536000",
   "Cache-Control": "no-store",
