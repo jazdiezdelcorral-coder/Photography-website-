@@ -8,3 +8,5 @@ MAINTENANCE.md
 wrangler.jsonc
 .assetsignore
 .nojekyll
+worker.js
+.claude

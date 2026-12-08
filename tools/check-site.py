@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # Websites the site may load things from or post a form to. Anything else fails the check.
-ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "app.kit.com", "kit.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com"}
+ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "api.resend.com", "resend.com", "www.cloudflare.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com"}
 # Allowed for now with a warning: sample photos until real ones replace them.
 TEMPORARY_HOSTS = {"picsum.photos"}
 # Addresses that are only written in comments or as examples, not loaded.
@@ -111,6 +111,8 @@ def check_files_exist():
             referenced |= set(re.findall(r"""["'(]((?:images|fonts)/[^"')\s]+)""", text))
             referenced |= {m for m in re.findall(r'(?:href|src)="([a-z0-9-]+\.(?:html|js|css|svg))"', text)}
     for ref in sorted(referenced):
+        if "${" in ref:  # built by code at run time, not a fixed file name
+            continue
         if not os.path.exists(ref):
             errors.append(f"missing file: {ref}")
 

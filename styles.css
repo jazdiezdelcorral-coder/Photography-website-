@@ -145,6 +145,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
 .letter-form input:disabled, .letter-form .btn:disabled { opacity: .5; cursor: not-allowed; }
 .letter-form .btn:disabled:hover { background: transparent; color: var(--accent); }
 .letter-small { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.letter-small.ok { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .home-tiles { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
