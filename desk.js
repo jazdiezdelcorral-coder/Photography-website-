@@ -18,7 +18,8 @@ let photo = "";
 function photos() {
   const all = [...(typeof IMAGE_BANK !== "undefined" ? IMAGE_BANK : []), ...(typeof ALBUMS !== "undefined" ? ALBUMS.flatMap(a => a.photos || []) : [])];
   const seen = new Set();
-  return all.map(p => p.src).filter(s => s && !seen.has(s) && seen.add(s));
+  // Only his own photos (images/...): sample photos from other sites cannot go in a letter.
+  return all.map(p => p.src).filter(s => s && s.startsWith("images/") && !seen.has(s) && seen.add(s));
 }
 $("#pick").onclick = () => {
   const g = $("#grid");
