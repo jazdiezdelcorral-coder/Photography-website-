@@ -528,6 +528,8 @@ if (albumPhotos) {
 
   function renderAlbum() {
     const id = currentId();
+    // A link to a hidden or renamed collection goes to the list, instead of quietly showing another one.
+    if (id && !ALBUMS.some(a => a.id === id)) { location.replace("photos.html"); return; }
     const i = Math.max(0, ALBUMS.findIndex(a => a.id === id));
     const a = ALBUMS[i];
     if (a.theme) document.body.dataset.album = a.theme; else delete document.body.dataset.album;
