@@ -39,6 +39,7 @@ const SITE = {
 //   "slow-shutter"  dark, with soft drifting light trails
 //   "red-earth"     Shantiniketan's red soil
 //   "night-temple"  purple night, a gold glow and tiny yellow/red bar lights (Thailand)
+//   "vietnam"       warm night, soft gold and a little red (the flag's colours)
 //   leave theme out for the normal black & gold
 // "board" (train theme) is the text painted on the coach. Make it say whatever you like.
 //
@@ -81,6 +82,7 @@ const ALBUMS = [
     title: "Vietnam",
     when: "November 23 – December 10, 2026",
     description: "",
+    theme: "vietnam",
     filters: true, // shows "Colour" and "Black & white" buttons above the photos
     cover: 4, // the man under the red lanterns
     photos: [
