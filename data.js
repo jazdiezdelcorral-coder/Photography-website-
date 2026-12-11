@@ -79,6 +79,7 @@ const ALBUMS = [
       { src: "images/vietnam-13.jpg", w: 1383, h: 1383, shutter: "1/400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon in a dark blue sky above red clouds", tags: ["colour"] },
       { src: "images/vietnam-14.jpg", w: 1383, h: 1380, shutter: "1/80s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Raindrops rippling a puddle in the dark", tags: ["colour"] },
       { src: "images/vietnam-15.jpg", w: 1794, h: 1792, year: "2026", alt: "A ship on the horizon under a heavy storm sky", tags: ["colour"] },
+      { src: "images/vietnam-16.jpg", w: 1011, h: 1011, shutter: "1/20s", aperture: "f/1.9", iso: "1249", year: "2026", alt: "A tower block at night, a few windows lit, one red light", tags: ["colour", "architecture"] },
     ],
   },
   {
@@ -225,7 +226,6 @@ const BANK_FILTERS = [
 //   { src: "images/bank-01.jpg", w: 2000, h: 1333, shutter: "1/250s", aperture: "f/4", iso: "200", year: "2026", alt: "..." },
 const IMAGE_BANK = [
   { src: "images/bank-01.jpg", w: 1518, h: 1259, shutter: "1/15s", aperture: "f/1.9", iso: "200", year: "2026", alt: "A tree lit against the dark night sky", tags: ["bw"] },
-  { src: "images/bank-02.jpg", w: 1011, h: 1011, shutter: "1/20s", aperture: "f/1.9", iso: "1249", year: "2026", alt: "A tower block at night, a few windows lit, one red light", tags: ["colour", "architecture"] },
   { src: "images/bank-03.jpg", w: 2000, h: 2000, shutter: "1/2500s", aperture: "f/2.2", iso: "50", year: "2026", alt: "Black and white: looking up a ribbed light well to a strip of cloudy sky", tags: ["bw", "architecture"] },
   { src: "images/bank-04.jpg", w: 628, h: 628, shutter: "1/6400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: the sharp corner of a glass tower against the sky", tags: ["bw", "architecture"] },
   { src: "images/bank-05.jpg", w: 1999, h: 1999, shutter: "1/3200s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: a hard shadow across a whitewashed wall under tangled wires", tags: ["bw", "architecture"] },
