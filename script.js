@@ -547,9 +547,9 @@ if (albumPhotos) {
     $("#album-blurb").hidden = !a.description;
     $("#album-count").textContent = [a.when, a.photos.length + " photos"].filter(Boolean).join(" · ");
 
-    const items = exhibitionItems(a);
-    buildWall(albumPhotos, a.photos, items);
-    albumIndex = i; albumItems = items;
+    albumIndex = i;
+    if (a.id !== filterAlbum) { filterAlbum = a.id; albumFilter = ""; }
+    showAlbumPhotos();
     lbLabel(a.title);
 
     // highlight the current album in the strip and bring it into view
@@ -567,6 +567,29 @@ if (albumPhotos) {
       <a href="photos.html">All collections</a>
       ${next ? `<a href="#${encodeURIComponent(next.id)}">${esc(next.title)} →</a>` : "<span></span>"}`;
   }
+
+  // Colour / Black & white buttons (albums with filters: true). The choice resets when the album changes.
+  const ALBUM_FILTERS = [["", "All"], ["colour", "Colour"], ["bw", "Black & white"]];
+  let albumFilter = "", filterAlbum = "";
+  const filterBox = $("#album-filters");
+  function showAlbumPhotos() {
+    const a = ALBUMS[albumIndex];
+    const has = t => a.photos.filter(p => (p.tags || []).includes(t));
+    const on = !!a.filters && has("colour").length && has("bw").length;
+    filterBox.hidden = !on;
+    const photos = on && albumFilter ? has(albumFilter) : a.photos;
+    if (on) filterBox.innerHTML = ALBUM_FILTERS.map(([id, label]) =>
+      `<button type="button" data-f="${id}" aria-pressed="${id === albumFilter}"${id === albumFilter ? ' class="current"' : ""}>${label} <span class="n">${id ? has(id).length : a.photos.length}</span></button>`).join("");
+    const items = exhibitionItems({ ...a, photos });
+    buildWall(albumPhotos, photos, items);
+    albumItems = items;
+  }
+  filterBox.addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]");
+    if (!b || b.dataset.f === albumFilter) return;
+    albumFilter = b.dataset.f;
+    showAlbumPhotos();
+  });
 
   // Full screen carries on across albums: after the last Trains photo comes the first Slow Shutter
   // photo, and so on; after the last album it goes back to the first. Going back works the same way.
