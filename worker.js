@@ -104,8 +104,8 @@ async function subscribe(request, env, url) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
 
   const ip = request.headers.get("CF-Connecting-IP") || "?";
-  if (!(await allow(env, "ip:" + (await sha256(ip)).slice(0, 32), 20, 3600000))) return json({ error: "slow" }, 429);
-  if (!(await allow(env, "em:" + (await sha256(email)).slice(0, 32), 3, DAY))) return json({ ok: true });
+  if (!(await allow(env, "ip:" + await fingerprint(env, ip), 20, 3600000))) return json({ error: "slow" }, 429);
+  if (!(await allow(env, "em:" + await fingerprint(env, email), 3, DAY))) return json({ ok: true });
   if (!(await allow(env, "confirm-mails", 50, DAY))) return json({ error: "slow" }, 429);
 
   const now = Date.now();
@@ -199,7 +199,7 @@ async function desk(request, env, url) {
   if (p === "/api/desk/login" && request.method === "POST") {
     if (!env.DESK_PASSWORD) return json({ error: "no_password_set" }, 503);
     const ip = request.headers.get("CF-Connecting-IP") || "?";
-    if (!(await allow(env, "login:" + (await sha256(ip)).slice(0, 32), 10, 3600000))) return json({ error: "slow" }, 429);
+    if (!(await allow(env, "login:" + await fingerprint(env, ip), 10, 3600000))) return json({ error: "slow" }, 429);
     const { password } = await request.json().catch(() => ({}));
     if (!(await sameSecret(String(password || ""), env.DESK_PASSWORD))) return json({ error: "wrong" }, 401);
     const exp = Date.now() + SESSION_HOURS * 3600000;
@@ -341,6 +341,9 @@ async function allow(env, key, max, windowMs) {
     .bind(key, now, now - windowMs, now - windowMs, now).first();
   return row.count <= max;
 }
+// Speed-limit keys: IP addresses and emails scrambled with a server-only secret, so the
+// short-lived throttle rows can't be turned back into an address (a plain SHA-256 of an IP can).
+const fingerprint = async (env, s) => (await hmac(env.RESEND_API_KEY || env.DESK_PASSWORD || "unset", "throttle:" + s)).slice(0, 32);
 const log = (env, id, kind) => env.DB.prepare("INSERT INTO events (reader_id, kind, at) VALUES (?, ?, ?)").bind(id, kind, Date.now()).run();
 const letterName = env => env.LETTER_NAME || "Aúpa's letter";
 const siteUrl = (env, url) => env.SITE_URL || url.origin;

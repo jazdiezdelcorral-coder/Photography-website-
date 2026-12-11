@@ -10,3 +10,6 @@ wrangler.jsonc
 .nojekyll
 worker.js
 .claude
+.gitignore
+.dev.vars
+contact

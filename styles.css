@@ -356,6 +356,30 @@ body[data-album="night-temple"] .album-bg i:nth-child(4) { --c: #ff5640; --s: 46
 body[data-album="night-temple"] .album-bg i:nth-child(5) { --c: #ffd77a; --s: 34px;  --o: .30; top: 78%; left: 31%; --b: 8px; --d: 9s; animation-delay: -6s; }
 @keyframes barlight { 0% { opacity: var(--o); } 45% { opacity: calc(var(--o) * .7); } 50% { opacity: calc(var(--o) * .95); } 100% { opacity: calc(var(--o) * .6); } }
 
+/* Vietnam: a warm night. Soft gold and a little red, the colours of the flag, with two slow glows. */
+body[data-album="vietnam"] {
+  --bg: #16100c; --surface: rgba(255,240,220,.045); --fg: #f4ece2; --soft: #dccbb6; --muted: #a89480;
+  --line: rgba(255,225,180,.10); --header: rgba(30,19,13,.86);
+  background:
+    radial-gradient(46vw 50vh at 10% 20%, rgba(226,189,114,.16), transparent 70%),
+    radial-gradient(40vw 46vh at 92% 88%, rgba(208,64,47,.14), transparent 70%),
+    linear-gradient(180deg, #2a1a12 0%, #1b120d 45%, #110c09 100%) fixed;
+}
+body[data-album="vietnam"] .site-header.scrolled { backdrop-filter: blur(12px); }
+body[data-album="vietnam"] .album-bar { background: rgba(32,20,14,.88); }
+body[data-album="vietnam"] .album-bg { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+body[data-album="vietnam"] .album-bg i {
+  left: auto; width: var(--s); height: var(--s); border-radius: 50%; transform: none;
+  filter: blur(var(--b, 16px)); opacity: var(--o, .3); background: radial-gradient(circle, var(--c) 0 30%, transparent 70%);
+  animation: barlight var(--d, 8s) ease-in-out infinite alternate;
+}
+body[data-album="vietnam"] .album-bg i:nth-child(1) { --c: #ffcf78; --s: 120px; --o: .26; top: 9%; right: 4%; --d: 7s; }
+body[data-album="vietnam"] .album-bg i:nth-child(2) { --c: #e0483a; --s: 80px;  --o: .22; top: 52%; right: 2%; --d: 9s; animation-delay: -3s; }
+body[data-album="vietnam"] .album-bg i:nth-child(3) { --c: #ffc06a; --s: 96px;  --o: .2;  bottom: 7%; left: 5%; --d: 8s; animation-delay: -5s; }
+body[data-album="vietnam"] .album-bg i:nth-child(4),
+body[data-album="vietnam"] .album-bg i:nth-child(5) { display: none; }
+@media (prefers-reduced-motion: reduce) { body[data-album="vietnam"] .album-bg i { animation: none; } }
+
 /* Red earth: Shantiniketan soil */
 body[data-album="red-earth"] {
   --bg: #2a1610; --surface: #3a2016; --fg: #f3e6da; --soft: #d8c2b0; --muted: #a88a75;
@@ -418,6 +442,15 @@ body[data-album="train"] .collection, body[data-album="taxi"] .collection, body[
 .collection-side .lede { margin-top: 1.25rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; }
 .collection-side .lede[hidden] { display: none; }
 .collection-photos .album-bar { margin-top: 0; margin-bottom: 1.5rem; }
+.album-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.album-filters button {
+  font: inherit; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: .5rem .95rem; min-height: 40px;
+}
+.album-filters button .n { font-size: .68rem; opacity: .7; margin-left: .2rem; }
+.album-filters button:hover { color: var(--fg); border-color: var(--soft); }
+.album-filters button.current { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+@media (max-width: 480px) { .album-filters { gap: .4rem; flex-wrap: nowrap; } .album-filters button { letter-spacing: .06em; padding: .45rem .7rem; white-space: nowrap; } }
 /* smaller photos here, so each one pops up bigger when you point at it */
 .collection-photos .wall { --row: 150px; --gap: 6px; }
 .collection-photos .bar-track { max-width: none; padding: .6rem 0; }

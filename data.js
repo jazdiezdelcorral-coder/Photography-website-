@@ -32,12 +32,14 @@ const SITE = {
 //   when:        "October – November 2025", or a range of years like "2022 – 2026"
 //   description: a few lines about it. Leave "" for none yet.
 //   hidden: true keeps a whole collection off the site (e.g. until it has real photos).
+//   filters: true shows "All · Colour · Black & white" buttons above its photos (uses each photo's tags).
 // Each collection can also have its own background on its own page ("theme"):
 //   "taxi"          Kolkata taxi yellow with a red stripe
 //   "train"         Indian Railways coach: beige with red stripes + a destination board
 //   "slow-shutter"  dark, with soft drifting light trails
 //   "red-earth"     Shantiniketan's red soil
 //   "night-temple"  purple night, a gold glow and tiny yellow/red bar lights (Thailand)
+//   "vietnam"       warm night, soft gold and a little red (the flag's colours)
 //   leave theme out for the normal black & gold
 // "board" (train theme) is the text painted on the coach. Make it say whatever you like.
 //
@@ -73,6 +75,32 @@ const ALBUMS = [
       { src: "images/thailand-10.jpg", w: 1504, h: 2000, year: "2026", alt: "Black and white: looking up a ribbed stairwell to a skylight", tags: ["bw", "architecture"] },
       { src: "images/thailand-11.jpg", w: 730, h: 730, shutter: "1/320s", aperture: "f/1.9", iso: "100", year: "2026", alt: "Raindrops rippling a dark puddle, one orange leaf beneath", tags: ["colour"] },
       { src: "images/thailand-12.jpg", w: 1126, h: 2000, shutter: "1/60s", aperture: "f/1.9", iso: "125", year: "2026", alt: "An old man behind a glass counter in his shop at night", tags: ["colour"] },
+    ],
+  },
+  {
+    id: "vietnam",
+    title: "Vietnam",
+    when: "November 23 – December 10, 2026",
+    description: "",
+    theme: "vietnam",
+    filters: true, // shows "Colour" and "Black & white" buttons above the photos
+    cover: 4, // the man under the red lanterns
+    photos: [
+      { src: "images/vietnam-01.jpg", w: 2000, h: 2000, shutter: "1/60s", aperture: "f/1.7", iso: "50", year: "2026", alt: "A man looking out of a window in a weathered wooden wall scratched with writing", tags: ["colour"] },
+      { src: "images/vietnam-02.jpg", w: 2000, h: 1500, shutter: "1/600s", aperture: "f/1.7", iso: "10", year: "2026", alt: "A runner passes a delivery rider who sits watching the sea", tags: ["colour"] },
+      { src: "images/vietnam-03.jpg", w: 2000, h: 1500, shutter: "1/2000s", aperture: "f/1.7", iso: "10", year: "2026", alt: "A construction worker resting on red earth as the sun flares behind a sign", tags: ["colour"] },
+      { src: "images/vietnam-04.jpg", w: 2000, h: 1430, shutter: "1/1250s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: a wide, grainy sky full of cloud", tags: ["bw"] },
+      { src: "images/vietnam-05.jpg", w: 1967, h: 1967, shutter: "1/150s", aperture: "f/1.9", iso: "1249", year: "2026", alt: "A man on his phone outside a closed restaurant under red lanterns at night", tags: ["colour"] },
+      { src: "images/vietnam-06.jpg", w: 2000, h: 2000, shutter: "1/17000s", aperture: "f/2.4", iso: "50", year: "2026", alt: "Black and white: a city skyline across the water, fishing boats in front", tags: ["bw",  "architecture"] },
+      { src: "images/vietnam-07.jpg", w: 1909, h: 1909, shutter: "1/15s", aperture: "f/1.9", iso: "640", year: "2026", alt: "A figure walking past a building washed in pink light at night", tags: ["colour",  "slow",  "architecture"] },
+      { src: "images/vietnam-08.jpg", w: 2000, h: 1997, shutter: "1/30s", aperture: "f/1.9", iso: "1998", year: "2026", alt: "A man working in a lit shop at night, a Christmas tree in the window", tags: ["colour"] },
+      { src: "images/vietnam-09.jpg", w: 1498, h: 2000, shutter: "2.5s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: palm leaves blurred by the wind at night", tags: ["bw",  "slow"] },
+      { src: "images/vietnam-10.jpg", w: 1244, h: 1242, shutter: "1/50s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Black and white: dark clouds over the sea, a far skyline on the horizon", tags: ["bw"] },
+      { src: "images/vietnam-11.jpg", w: 1498, h: 2000, shutter: "1/10s", aperture: "f/1.9", iso: "1249", year: "2026", alt: "Night clouds piled over the sea, the waves lit white", tags: ["colour"] },
+      { src: "images/vietnam-12.jpg", w: 2000, h: 2000, shutter: "1/500s", aperture: "f/1.9", iso: "50", year: "2026", alt: "A full moon in a blue and orange sky above the sea, a small ship on the horizon", tags: ["colour"] },
+      { src: "images/vietnam-13.jpg", w: 1383, h: 1383, shutter: "1/400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon in a dark blue sky above red clouds", tags: ["colour"] },
+      { src: "images/vietnam-14.jpg", w: 1383, h: 1380, shutter: "1/80s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Raindrops rippling a puddle in the dark", tags: ["colour"] },
+      { src: "images/vietnam-15.jpg", w: 1794, h: 1792, year: "2026", alt: "A ship on the horizon under a heavy storm sky", tags: ["colour"] },
     ],
   },
   {
