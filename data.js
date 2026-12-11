@@ -56,28 +56,6 @@ const SITE = {
 // Main photos are always shown square (so they all match); pick one that is square or close to it.
 const ALBUMS = [
   {
-    id: "thailand",
-    title: "Thailand",
-    theme: "night-temple",
-    when: "October 22 – November 17, 2026",
-    description: "",
-    cover: 4, // the golden Buddha at dusk (square)
-    photos: [
-      { src: "images/thailand-01.jpg", w: 1625, h: 2000, shutter: "1/125s", aperture: "f/1.9", iso: "100", year: "2026", alt: "An old woman reading in the doorway of a small shop under hanging wind chimes", tags: ["colour"] },
-      { src: "images/thailand-02.jpg", w: 1949, h: 2000, shutter: "1/50s", aperture: "f/1.9", iso: "253", year: "2026", alt: "A man on his phone inside a workshop, framed by red folding gates", tags: ["colour"] },
-      { src: "images/thailand-03.jpg", w: 2000, h: 1504, shutter: "1/6s", aperture: "f/2.2", iso: "319", year: "2026", alt: "A tuk-tuk driver checking his phone at dusk while traffic blurs past", tags: ["colour", "slow"] },
-      { src: "images/thailand-04.jpg", w: 1979, h: 2000, shutter: "1/250s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Looking up past two walls at a temple tower, in sepia", tags: ["bw", "architecture"] },
-      { src: "images/thailand-05.jpg", w: 2000, h: 2000, shutter: "1/60s", aperture: "f/1.9", iso: "250", year: "2026", alt: "A golden Buddha lit up against a purple evening sky", tags: ["colour"] },
-      { src: "images/thailand-06.jpg", w: 1986, h: 1983, shutter: "1/25s", aperture: "f/1.9", iso: "100", year: "2026", alt: "A woman in the lit doorway of a dark shopfront before dawn", tags: ["colour"] },
-      { src: "images/thailand-07.jpg", w: 1498, h: 2000, shutter: "1/400s", aperture: "f/1.9", iso: "400", year: "2026", alt: "A street lamp glowing against a deep blue sky", tags: ["colour"] },
-      { src: "images/thailand-08.jpg", w: 1638, h: 1638, shutter: "1/60s", aperture: "f/1.9", iso: "200", year: "2026", alt: "A shop worker on the phone, an escalator glowing green behind her", tags: ["colour"] },
-      { src: "images/thailand-09.jpg", w: 1063, h: 1063, shutter: "1/4000s", aperture: "f/1.9", iso: "160", year: "2026", alt: "Black and white: clouds reflected across a glass tower", tags: ["bw", "architecture"] },
-      { src: "images/thailand-10.jpg", w: 1504, h: 2000, year: "2026", alt: "Black and white: looking up a ribbed stairwell to a skylight", tags: ["bw", "architecture"] },
-      { src: "images/thailand-11.jpg", w: 730, h: 730, shutter: "1/320s", aperture: "f/1.9", iso: "100", year: "2026", alt: "Raindrops rippling a dark puddle, one orange leaf beneath", tags: ["colour"] },
-      { src: "images/thailand-12.jpg", w: 1126, h: 2000, shutter: "1/60s", aperture: "f/1.9", iso: "125", year: "2026", alt: "An old man behind a glass counter in his shop at night", tags: ["colour"] },
-    ],
-  },
-  {
     id: "vietnam",
     title: "Vietnam",
     when: "November 23 – December 10, 2026",
@@ -101,6 +79,28 @@ const ALBUMS = [
       { src: "images/vietnam-13.jpg", w: 1383, h: 1383, shutter: "1/400s", aperture: "f/1.9", iso: "50", year: "2026", alt: "The moon in a dark blue sky above red clouds", tags: ["colour"] },
       { src: "images/vietnam-14.jpg", w: 1383, h: 1380, shutter: "1/80s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Raindrops rippling a puddle in the dark", tags: ["colour"] },
       { src: "images/vietnam-15.jpg", w: 1794, h: 1792, year: "2026", alt: "A ship on the horizon under a heavy storm sky", tags: ["colour"] },
+    ],
+  },
+  {
+    id: "thailand",
+    title: "Thailand",
+    theme: "night-temple",
+    when: "October 22 – November 17, 2026",
+    description: "",
+    cover: 4, // the golden Buddha at dusk (square)
+    photos: [
+      { src: "images/thailand-01.jpg", w: 1625, h: 2000, shutter: "1/125s", aperture: "f/1.9", iso: "100", year: "2026", alt: "An old woman reading in the doorway of a small shop under hanging wind chimes", tags: ["colour"] },
+      { src: "images/thailand-02.jpg", w: 1949, h: 2000, shutter: "1/50s", aperture: "f/1.9", iso: "253", year: "2026", alt: "A man on his phone inside a workshop, framed by red folding gates", tags: ["colour"] },
+      { src: "images/thailand-03.jpg", w: 2000, h: 1504, shutter: "1/6s", aperture: "f/2.2", iso: "319", year: "2026", alt: "A tuk-tuk driver checking his phone at dusk while traffic blurs past", tags: ["colour", "slow"] },
+      { src: "images/thailand-04.jpg", w: 1979, h: 2000, shutter: "1/250s", aperture: "f/1.9", iso: "50", year: "2026", alt: "Looking up past two walls at a temple tower, in sepia", tags: ["bw", "architecture"] },
+      { src: "images/thailand-05.jpg", w: 2000, h: 2000, shutter: "1/60s", aperture: "f/1.9", iso: "250", year: "2026", alt: "A golden Buddha lit up against a purple evening sky", tags: ["colour"] },
+      { src: "images/thailand-06.jpg", w: 1986, h: 1983, shutter: "1/25s", aperture: "f/1.9", iso: "100", year: "2026", alt: "A woman in the lit doorway of a dark shopfront before dawn", tags: ["colour"] },
+      { src: "images/thailand-07.jpg", w: 1498, h: 2000, shutter: "1/400s", aperture: "f/1.9", iso: "400", year: "2026", alt: "A street lamp glowing against a deep blue sky", tags: ["colour"] },
+      { src: "images/thailand-08.jpg", w: 1638, h: 1638, shutter: "1/60s", aperture: "f/1.9", iso: "200", year: "2026", alt: "A shop worker on the phone, an escalator glowing green behind her", tags: ["colour"] },
+      { src: "images/thailand-09.jpg", w: 1063, h: 1063, shutter: "1/4000s", aperture: "f/1.9", iso: "160", year: "2026", alt: "Black and white: clouds reflected across a glass tower", tags: ["bw", "architecture"] },
+      { src: "images/thailand-10.jpg", w: 1504, h: 2000, year: "2026", alt: "Black and white: looking up a ribbed stairwell to a skylight", tags: ["bw", "architecture"] },
+      { src: "images/thailand-11.jpg", w: 730, h: 730, shutter: "1/320s", aperture: "f/1.9", iso: "100", year: "2026", alt: "Raindrops rippling a dark puddle, one orange leaf beneath", tags: ["colour"] },
+      { src: "images/thailand-12.jpg", w: 1126, h: 2000, shutter: "1/60s", aperture: "f/1.9", iso: "125", year: "2026", alt: "An old man behind a glass counter in his shop at night", tags: ["colour"] },
     ],
   },
   {
