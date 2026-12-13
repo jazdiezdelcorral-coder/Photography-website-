@@ -1,7 +1,7 @@
 // ---------- Shop: ask to buy a print ----------
 // 1. "Buy my photos" opens the Image Bank right here, with the same Filter.
 // 2. Tap up to 3 photos; a small bar in the bottom-right corner shows them, with "Select more" and "Confirm".
-// 3. Sign in with Google, choose Print (Small, A4, A3, Customisable) or Digital for each photo, name, age,
+// 3. Their email, then choose Print (Small, A4, A3, Customisable) or Digital for each photo, name, age,
 //    what they like about it. worker.js emails it all to Aúpa. No payment on the site.
 // Uses $, $$, esc, thumb, tiny, photoRatio and ALBUMS from script.js.
 (() => {
@@ -162,46 +162,6 @@
     setTimeout(() => customBox.focus({ preventScroll: true }), 450);
   });
 
-  // Sign in with Google (when GOOGLE_CLIENT_ID is set in the worker). Without it, people type their email.
-  let googleId = null, credential = null;
-  function setupGoogle(id) {
-    googleId = id;
-    $("#shop-signin").hidden = false;
-    $("#shop-email-label").hidden = true;
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.async = true;
-    s.onload = () => {
-      google.accounts.id.initialize({ client_id: id, callback: signedIn, auto_select: false, cancel_on_tap_outside: true });
-      drawGoogle();
-    };
-    s.onerror = () => { $("#shop-google").textContent = "Google sign-in didn't load. Please refresh the page."; };
-    document.head.appendChild(s);
-  }
-  function drawGoogle() {
-    const light = document.documentElement.dataset.theme === "light";
-    google.accounts.id.renderButton($("#shop-google"), { theme: light ? "outline" : "filled_black", size: "large", shape: "rectangular", text: "signin_with", width: 260 });
-  }
-  function signedIn(r) {
-    credential = r.credential;
-    let who = {};
-    try { who = JSON.parse(decodeURIComponent(escape(atob(credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch {}
-    $("#shop-google").hidden = true;
-    const w = $("#shop-who");
-    w.hidden = false;
-    w.innerHTML = `Signed in as <b>${esc(who.email || "you")}</b> <button type="button" class="shop-link" id="shop-signout">Not you?</button>`;
-    if (!form.name.value && who.name) form.name.value = who.name;
-    msg.textContent = "";
-  }
-  $("#shop-who").addEventListener("click", e => {
-    if (!e.target.closest("#shop-signout")) return;
-    credential = null;
-    $("#shop-who").hidden = true;
-    $("#shop-google").hidden = false;
-    if (window.google) google.accounts.id.disableAutoSelect();
-  });
-  shopStatus.then(d => { if (d && d.google) setupGoogle(d.google); });
-
   $("#shop-confirm").addEventListener("click", () => {
     pick.hidden = true; bar.hidden = true; details.hidden = false;
     drawItems();
@@ -216,16 +176,14 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const data = {
-      name: form.name.value.trim(), age: form.age.value.trim(), why: form.why.value.trim(), custom: customBox.value.trim(),
+      name: form.name.value.trim(), email: form.email.value.trim(), age: form.age.value.trim(), why: form.why.value.trim(), custom: customBox.value.trim(),
       website: form.website.value, items: chosen.map(src => ({ photo: name(src), kind: choice[src].kind, size: choice[src].size })),
     };
-    if (googleId) data.credential = credential; else data.email = form.email.value.trim();
     const needsCustom = data.items.some(x => x.kind === "print" && x.size === "custom");
-    const problem = googleId && !credential ? "Please sign in with Google first."
+    const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? "Please write your email, so I can reply."
       : data.items.some(x => x.kind === "print" && !x.size) ? "Choose a print size for each photo."
       : !data.name ? "Please write your name."
       : !/^\d{1,3}$/.test(data.age) || +data.age < 1 || +data.age > 120 ? "Please write your age as a number."
-      : !googleId && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? "That email doesn't look right."
       : !data.why ? "Tell me a little about what you like in the photo."
       : needsCustom && !data.custom ? "You chose Customisable: tell me what you'd like in the last box." : "";
     if (problem) { msg.textContent = problem; return; }
@@ -242,10 +200,8 @@
       const d = await r.json().catch(() => ({}));
       msg.textContent = d.error === "slow" ? "Too many requests. Please wait a little and try again."
         : d.error === "not_open" ? "Requests open soon."
-        : d.error === "signin" ? "Your Google sign-in has expired. Please sign in again."
         : d.error && d.error !== "server" ? "Something in the form doesn't look right. Check it and try again."
         : "Something went wrong. Please try again.";
-      if (d.error === "signin") $("#shop-signout") && $("#shop-signout").click();
     } catch { msg.textContent = "No connection. Please try again."; }
     send.disabled = false;
   });

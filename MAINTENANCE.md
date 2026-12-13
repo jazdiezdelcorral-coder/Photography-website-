@@ -49,6 +49,5 @@ your phone → "Send to everyone" → type SEND.
 - The Shop page lets people pick up to 3 photos from the Image Bank. For each one they choose Print (Small ₹1,000, A4 ₹2,000, A3 ₹3,500 or Customisable) or Digital. Then name, age, what they like about it, and a box for custom wishes.
 - It sends you one email ("Peter, 51, wants 3 photos (customisable)") with small copies of the photos. Press Reply to write back to them.
 - Prices: change them in shop.js (SIZES) and worker.js (SHOP_SIZES), both together.
-- Sign in with Google: turned on by the Worker variable GOOGLE_CLIENT_ID (a Google "OAuth client ID"; it's not a secret). Without it, people type their email instead.
 - Nothing is stored and no payment is taken. It uses the same Resend key and DESK_EMAIL as the letter.
 - Limits: 5 requests an hour from one connection, 5 a day per email, 40 a day in total.

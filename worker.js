@@ -41,7 +41,7 @@ export default {
         return page("Not found", "<p>This link doesn't exist.</p>", 404);
       }
       if (p.startsWith("/api/shop/")) {
-        if (p === "/api/shop/status") return json({ open: isOpen(env), google: env.GOOGLE_CLIENT_ID || null });
+        if (p === "/api/shop/status") return json({ open: isOpen(env) });
         await ensureSchema(env);
         if (p === "/api/shop/request" && request.method === "POST") return printRequest(request, env, url);
         return json({ error: "not_found" }, 404);
@@ -317,8 +317,7 @@ function mailShell(env, url, inner, footer = "", label = letterName(env)) {
 
 // ---------- Shop: someone asks to buy a print ----------
 // The Shop page sends up to 3 photos, each "print" (a size) or "digital", plus name, age, what they like
-// about it and an optional note. With GOOGLE_CLIENT_ID set, they must sign in with Google and the email
-// address comes from Google (so it is really theirs). Nothing is stored: it becomes one email to Aúpa
+// about it, their email and an optional note. Nothing is stored: it becomes one email to Aúpa
 // (DESK_EMAIL), and "Reply" goes straight to the buyer.
 const SHOP_MAX = 3;
 // Same prices as shop.js (SIZES): change both together.
@@ -353,16 +352,8 @@ async function printRequest(request, env, url) {
   const ip = request.headers.get("CF-Connecting-IP") || "?";
   if (!(await allow(env, "shop-ip:" + await fingerprint(env, ip), 5, 3600000))) return json({ error: "slow" }, 429);
 
-  // Their email: from Google when sign-in is on, otherwise what they typed
-  let email, google = false;
-  if (env.GOOGLE_CLIENT_ID) {
-    email = await googleEmail(env, String(d.credential || ""));
-    if (!email) return json({ error: "signin" }, 401);
-    google = true;
-  } else {
-    email = clean(d.email, 254).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
-  }
+  const email = clean(d.email, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
   if (!(await allow(env, "shop-em:" + await fingerprint(env, email), 5, DAY))) return json({ error: "slow" }, 429);
   if (!(await allow(env, "shop-mails", 40, DAY))) return json({ error: "slow" }, 429);
 
@@ -381,27 +372,15 @@ async function printRequest(request, env, url) {
     ${label("Wants it because")}
     <p style="margin:0 0 22px;white-space:pre-wrap">${esc(why)}</p>
     ${custom ? `${label(isCustom ? "Customisable: what they'd like" : "Also says")}<p style="margin:0 0 22px;white-space:pre-wrap">${esc(custom)}</p>` : ""}
-    <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a>${google ? " (signed in with Google)" : ""}<br>Press Reply to write to ${first}.</p>`,
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a><br>Press Reply to write to ${first}.</p>`,
     "Sent from the Shop page on your website. No payment was taken.", "Aúpa · Shop");
   const text = `${who}, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", customisable" : ""}:\n\n` +
     items.map(x => `${x.photo}: ${what(x)}\n${site}/images/${x.photo}`).join("\n\n") +
     `\n\nWants it because:\n${why}\n` + (custom ? `\n${isCustom ? "Customisable: what they'd like" : "Also says"}:\n${custom}\n` : "") +
-    `\nEmail: ${email}${google ? " (signed in with Google)" : ""}. Press Reply to write to them.`;
+    `\nEmail: ${email}. Press Reply to write to them.`;
   const subject = `${who}, wants ${one ? "a photo" : `${items.length} photos`}${isCustom ? " (customisable)" : ""}`.replace(/[\r\n]/g, " ");
   await sendEmails(env, [{ to: env.DESK_EMAIL, reply_to: email, subject, html, text }]);
   return json({ ok: true });
-}
-
-// Checks a "Sign in with Google" token with Google and gives back the person's email, or null.
-async function googleEmail(env, token) {
-  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 4096) return null;
-  const base = env.GOOGLE_TOKENINFO_URL || "https://oauth2.googleapis.com/tokeninfo";
-  const r = await fetch(`${base}?id_token=${encodeURIComponent(token)}`);
-  if (!r.ok) return null;
-  const t = await r.json().catch(() => ({}));
-  const ok = t.aud === env.GOOGLE_CLIENT_ID && ["accounts.google.com", "https://accounts.google.com"].includes(t.iss)
-    && (t.email_verified === true || t.email_verified === "true") && Number(t.exp) * 1000 > Date.now() && typeof t.email === "string";
-  return ok ? t.email.toLowerCase() : null;
 }
 
 // ---------- sending (Resend) ----------
