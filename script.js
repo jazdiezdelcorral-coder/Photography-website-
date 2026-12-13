@@ -29,7 +29,8 @@ if (typeof ALBUMS !== "undefined") {
 }
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]];
+const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]]
+  .filter(([k]) => k !== "walks" || SITE.walksReady !== false || page === "walks");
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -58,11 +59,18 @@ themeBtn.addEventListener("click", () => {
 labelTheme();
 
 const waLink = "https://wa.me/" + SITE.whatsapp;
+// Contact details still on the sample values in data.js are not shown (they would lead nowhere)
+const real = {
+  email: SITE.email && SITE.email !== "you@example.com",
+  instagram: SITE.instagram && !/^https:\/\/(www\.)?instagram\.com\/?$/.test(SITE.instagram),
+  whatsapp: SITE.whatsapp && !/^91?0+$/.test(SITE.whatsapp),
+};
 $(".site-footer").innerHTML = `
   <div class="footer-links">
-    <a href="mailto:${esc(SITE.email)}">Email</a>
-    <a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>
-    <a href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>
+    ${real.email ? `<a href="mailto:${esc(SITE.email)}">Email</a>` : ""}
+    ${real.instagram ? `<a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ""}
+    ${real.whatsapp ? `<a href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    <a href="shop.html">Buy a print</a>
   </div>
   <p>&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. All photos are my own. · <a href="privacy.html" class="footer-privacy">Privacy</a></p>`;
 
@@ -71,6 +79,11 @@ $$("[data-site]").forEach(el => {
   if (k === "whatsapp") el.href = waLink;
   else if (k === "email") { el.textContent = SITE.email; if (el.tagName === "A") el.href = "mailto:" + SITE.email; }
   else el.textContent = SITE[k];
+});
+// Photo Walks not ready yet: take it off the home page and the "Who's this?" box
+if (SITE.walksReady === false) $$('a[href="walks.html"]').forEach(a => {
+  const block = a.closest(".home-block");
+  if (block) block.remove(); else if (page !== "walks") a.remove();
 });
 // Home: "20. Kolkata." on one line, "Always carrying a camera." under it
 const heroSub = $(".hero-top .hero-sub");
@@ -145,7 +158,7 @@ let lbItems = [], lbIndex = 0, lbStoryMode = false;
 // The album page uses it to carry on into the next or previous album. Return true if handled.
 let lbEdge = null;
 if (lb) {
-  lb.insertAdjacentHTML("beforeend", `<div class="lb-text" aria-live="polite"></div><button class="lb-story" type="button" hidden>Story</button><p class="lb-album" aria-live="polite"></p>` +
+  lb.insertAdjacentHTML("beforeend", `<div class="lb-text" aria-live="polite"></div><button class="lb-story" type="button" hidden>Story</button><a class="lb-buy" href="shop.html" hidden>Buy a print</a><p class="lb-album" aria-live="polite"></p>` +
     // small arrows under the photo, with "3 / 12" between them
     `<nav class="lb-nav" aria-label="Photos"><button type="button" class="lb-arrow" data-d="-1" aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="lb-count"></span><button type="button" class="lb-arrow" data-d="1" aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>`);
   lb.querySelectorAll(".lb-arrow").forEach(a => a.addEventListener("click", e => { e.stopPropagation(); lbStep(+a.dataset.d); }));
@@ -187,6 +200,10 @@ function lbShow(i) {
   btn.textContent = lbStoryMode ? "Photo" : "Story";
   btn.setAttribute("aria-pressed", String(lbStoryMode));
   $(".lb-count", lb).textContent = `${lbIndex + 1} / ${lbItems.length}`;
+  // "Buy a print": opens the Shop with this photo already chosen
+  const buy = $(".lb-buy", lb), file = (it.src.match(/^images\/([a-z0-9-]+\.jpg)$/) || [])[1];
+  buy.hidden = !file;
+  if (file) buy.href = "shop.html#buy=" + file;
   if (it.label) $(".lb-album", lb).textContent = it.label; // Image Bank: each photo's own collection
 }
 function lbOpen(items, i) { lbItems = items; lbStoryMode = false; lbShow(i); lb.hidden = false; document.body.style.overflow = "hidden"; }

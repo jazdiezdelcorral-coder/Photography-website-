@@ -27,11 +27,21 @@
   shopStatus.then(d => { if (!d || !d.open) closed(); });
   function closed() { start.disabled = true; $("#shop-closed").hidden = false; }
 
-  start.addEventListener("click", () => {
+  function openPicker() {
     pick.hidden = false;
     start.closest("p").hidden = true;
     pick.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  }
+  start.addEventListener("click", openPicker);
+  // "Buy a print" in full screen elsewhere on the site links to shop.html#buy=photo.jpg: start with it chosen
+  function fromLink() {
+    const m = location.hash.match(/^#buy=([a-z0-9-]+\.jpg)$/);
+    const p = m && all.find(x => x.src === "images/" + m[1]);
+    if (!p || start.disabled) return;
+    if (!chosen.includes(p.src) && chosen.length < MAX) chosen.push(p.src);
+    openPicker();
+    paint();
+  }
 
   // ----- the Filter -----
   list.innerHTML = [{ id: "", label: "All" }, ...filters].map(f =>
@@ -207,4 +217,6 @@
   });
 
   show();
+  shopStatus.then(fromLink);
+  window.addEventListener("hashchange", fromLink);
 })();
