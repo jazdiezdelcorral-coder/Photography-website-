@@ -41,7 +41,7 @@ export default {
         return page("Not found", "<p>This link doesn't exist.</p>", 404);
       }
       if (p.startsWith("/api/shop/")) {
-        if (p === "/api/shop/status") return json({ open: isOpen(env) });
+        if (p === "/api/shop/status") return json({ open: isOpen(env), google: env.GOOGLE_CLIENT_ID || null });
         await ensureSchema(env);
         if (p === "/api/shop/request" && request.method === "POST") return printRequest(request, env, url);
         return json({ error: "not_found" }, 404);
@@ -316,9 +316,13 @@ function mailShell(env, url, inner, footer = "", label = letterName(env)) {
 }
 
 // ---------- Shop: someone asks to buy a print ----------
-// The Shop page sends up to 3 photo names plus name, age, email and what they like about it.
-// Nothing is stored: it becomes one email to Aúpa (DESK_EMAIL), and "Reply" goes straight to the buyer.
+// The Shop page sends up to 3 photos, each "print" (a size) or "digital", plus name, age, what they like
+// about it and an optional note. With GOOGLE_CLIENT_ID set, they must sign in with Google and the email
+// address comes from Google (so it is really theirs). Nothing is stored: it becomes one email to Aúpa
+// (DESK_EMAIL), and "Reply" goes straight to the buyer.
 const SHOP_MAX = 3;
+// Same prices as shop.js (SIZES): change both together.
+const SHOP_SIZES = { small: "Small print (13 × 18 cm), ₹1,000", a4: "A4 print (21 × 30 cm), ₹2,000", a3: "A3 print (30 × 42 cm), ₹3,500", custom: "Print, customisable (see the note)" };
 async function printRequest(request, env, url) {
   if (!sameOrigin(request, url)) return json({ error: "origin" }, 403);
   if (!isOpen(env)) return json({ error: "not_open" }, 503);
@@ -329,42 +333,75 @@ async function printRequest(request, env, url) {
   const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
   const name = clean(d.name, 80).replace(/\s+/g, " ");
   const age = Number(clean(d.age, 3));
-  const email = clean(d.email, 254).toLowerCase();
   const why = clean(d.why, 2000);
-  const photos = Array.isArray(d.photos) ? [...new Set(d.photos.map(String))] : [];
+  const custom = clean(d.custom, 2000);
+  const items = Array.isArray(d.items) ? d.items.slice(0, SHOP_MAX + 1).map(x => ({
+    photo: String(x && x.photo || ""), kind: x && x.kind === "digital" ? "digital" : "print", size: String(x && x.size || ""),
+  })) : [];
   if (!name) return json({ error: "name" }, 400);
   if (!Number.isInteger(age) || age < 1 || age > 120) return json({ error: "age" }, 400);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
   if (!why) return json({ error: "why" }, 400);
-  if (!photos.length || photos.length > SHOP_MAX || !photos.every(f => /^[a-z0-9-]{1,80}\.jpg$/.test(f))) return json({ error: "photos" }, 400);
+  if (!items.length || items.length > SHOP_MAX || new Set(items.map(x => x.photo)).size !== items.length
+    || !items.every(x => /^[a-z0-9-]{1,80}\.jpg$/.test(x.photo) && (x.kind === "digital" || SHOP_SIZES[x.size]))) return json({ error: "photos" }, 400);
+  const isCustom = items.some(x => x.kind === "print" && x.size === "custom");
+  if (isCustom && !custom) return json({ error: "custom" }, 400);
   // Only real photos on the site (their small copy must exist)
-  for (const f of photos) {
-    const r = await env.ASSETS.fetch(new Request(`${url.origin}/images/s/${f}`, { method: "HEAD" }));
+  for (const x of items) {
+    const r = await env.ASSETS.fetch(new Request(`${url.origin}/images/s/${x.photo}`, { method: "HEAD" }));
     if (!r.ok) return json({ error: "photos" }, 400);
   }
   const ip = request.headers.get("CF-Connecting-IP") || "?";
   if (!(await allow(env, "shop-ip:" + await fingerprint(env, ip), 5, 3600000))) return json({ error: "slow" }, 429);
+
+  // Their email: from Google when sign-in is on, otherwise what they typed
+  let email, google = false;
+  if (env.GOOGLE_CLIENT_ID) {
+    email = await googleEmail(env, String(d.credential || ""));
+    if (!email) return json({ error: "signin" }, 401);
+    google = true;
+  } else {
+    email = clean(d.email, 254).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
+  }
   if (!(await allow(env, "shop-em:" + await fingerprint(env, email), 5, DAY))) return json({ error: "slow" }, 429);
   if (!(await allow(env, "shop-mails", 40, DAY))) return json({ error: "slow" }, 429);
 
   const site = siteUrl(env, url);
-  const one = photos.length === 1;
+  const one = items.length === 1;
   const who = `${name}, ${age}`;
-  const thumbs = photos.map(f => `<td style="padding:0 8px 0 0;vertical-align:top">
-      <a href="${site}/images/${f}"><img src="${site}/images/s/${f}" width="110" height="110" alt="${esc(f)}" style="display:block;width:110px;height:110px;object-fit:cover;border:0"></a>
-      <div style="font-family:Arial,sans-serif;font-size:11px;color:#888;padding-top:4px">${esc(f)}</div></td>`).join("");
+  const what = x => x.kind === "digital" ? "Digital file (price to agree)" : SHOP_SIZES[x.size];
+  const rows = items.map(x => `<tr><td style="padding:0 14px 12px 0;vertical-align:top;width:96px">
+      <a href="${site}/images/${x.photo}"><img src="${site}/images/s/${x.photo}" width="96" height="96" alt="${esc(x.photo)}" style="display:block;width:96px;height:96px;object-fit:cover;border:0"></a></td>
+      <td style="padding:0 0 12px;vertical-align:top;font-family:Arial,sans-serif;font-size:14px;color:#333"><strong>${esc(what(x))}</strong><br><span style="font-size:12px;color:#888">${esc(x.photo)}</span></td></tr>`).join("");
+  const label = (t) => `<p style="margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7d5a17">${t}</p>`;
+  const first = esc(name.split(" ")[0]);
   const html = mailShell(env, url, `
-    <p style="margin:0 0 18px"><strong>${esc(who)}</strong>, wants to buy ${one ? "this photo" : `these ${photos.length} photos`} from your image bank.</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr>${thumbs}</tr></table>
-    <p style="margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7d5a17">Wants it because</p>
+    <p style="margin:0 0 18px"><strong>${esc(who)}</strong>, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", <strong>customisable</strong>" : ""}.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px">${rows}</table>
+    ${label("Wants it because")}
     <p style="margin:0 0 22px;white-space:pre-wrap">${esc(why)}</p>
-    <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a><br>Press Reply to write to ${esc(name.split(" ")[0])}.</p>`,
+    ${custom ? `${label(isCustom ? "Customisable: what they'd like" : "Also says")}<p style="margin:0 0 22px;white-space:pre-wrap">${esc(custom)}</p>` : ""}
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a>${google ? " (signed in with Google)" : ""}<br>Press Reply to write to ${first}.</p>`,
     "Sent from the Shop page on your website. No payment was taken.", "Aúpa · Shop");
-  const text = `${who}, wants to buy ${one ? "this photo" : `these ${photos.length} photos`} from your image bank:\n\n` +
-    photos.map(f => `${f}: ${site}/images/${f}`).join("\n") +
-    `\n\nWants it because:\n${why}\n\nEmail: ${email} (press Reply to write to them)`;
-  await sendEmails(env, [{ to: env.DESK_EMAIL, reply_to: email, subject: `${who}, wants to buy a print`.replace(/[\r\n]/g, " "), html, text }]);
+  const text = `${who}, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", customisable" : ""}:\n\n` +
+    items.map(x => `${x.photo}: ${what(x)}\n${site}/images/${x.photo}`).join("\n\n") +
+    `\n\nWants it because:\n${why}\n` + (custom ? `\n${isCustom ? "Customisable: what they'd like" : "Also says"}:\n${custom}\n` : "") +
+    `\nEmail: ${email}${google ? " (signed in with Google)" : ""}. Press Reply to write to them.`;
+  const subject = `${who}, wants ${one ? "a photo" : `${items.length} photos`}${isCustom ? " (customisable)" : ""}`.replace(/[\r\n]/g, " ");
+  await sendEmails(env, [{ to: env.DESK_EMAIL, reply_to: email, subject, html, text }]);
   return json({ ok: true });
+}
+
+// Checks a "Sign in with Google" token with Google and gives back the person's email, or null.
+async function googleEmail(env, token) {
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 4096) return null;
+  const base = env.GOOGLE_TOKENINFO_URL || "https://oauth2.googleapis.com/tokeninfo";
+  const r = await fetch(`${base}?id_token=${encodeURIComponent(token)}`);
+  if (!r.ok) return null;
+  const t = await r.json().catch(() => ({}));
+  const ok = t.aud === env.GOOGLE_CLIENT_ID && ["accounts.google.com", "https://accounts.google.com"].includes(t.iss)
+    && (t.email_verified === true || t.email_verified === "true") && Number(t.exp) * 1000 > Date.now() && typeof t.email === "string";
+  return ok ? t.email.toLowerCase() : null;
 }
 
 // ---------- sending (Resend) ----------
