@@ -226,6 +226,7 @@ body[data-page="home"] .site-header:not(.scrolled) .logo { opacity: 0; pointer-e
 .shop-page .page-head .lede { max-width: 640px; }
 .shop-closed { margin-top: 1.5rem; }
 .walks-soon-links { margin: 1.75rem 0 5rem; }
+body[data-page="walks"] .page-head .lede + .lede { margin-top: .9rem; }
 .shop-how { list-style: none; counter-reset: how; margin: 2rem 0 0; padding: 0; display: grid; gap: .55rem; max-width: 640px; color: var(--soft); }
 .shop-how li { counter-increment: how; position: relative; padding-left: 1.6rem; }
 .shop-how li::before { content: counter(how); position: absolute; left: 0; top: .2rem; color: var(--accent); font-size: .8rem; }
