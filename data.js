@@ -19,7 +19,8 @@ const SITE = {
   instagram: "https://instagram.com/",
   whatsapp: "910000000000", // 91 + your number, no spaces or +
   // Contact links still on the sample values above are hidden from the site until you put in real ones.
-  // Photo Walks: false keeps it out of the menu and the home page until the page is ready (then set true).
+  // Photo Walks: false = the page says "Coming soon". The full page is kept in drafts/walks.html:
+  // when it's ready, put real photos and details in it, move it back to walks.html and set this to true.
   walksReady: false,
   // The free email letter (sign-up box on the home page). Emails are kept and sent by the site itself
   // (worker.js). Write and send letters at aupazalba.com/desk.
