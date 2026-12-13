@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # Websites the site may load things from or post a form to. Anything else fails the check.
-ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "api.resend.com", "resend.com", "www.cloudflare.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com"}
+ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "api.resend.com", "resend.com", "www.cloudflare.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com", "static.cloudflareinsights.com", "cloudflareinsights.com"}
 # Allowed for now with a warning: sample photos until real ones replace them.
 TEMPORARY_HOSTS = {"picsum.photos"}
 # Addresses that are only written in comments or as examples, not loaded.
