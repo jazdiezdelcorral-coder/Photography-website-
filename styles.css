@@ -225,6 +225,10 @@ body[data-page="home"] .site-header:not(.scrolled) .logo { opacity: 0; pointer-e
 .shop-page .page-head .btn { margin-top: 2rem; }
 .shop-page .page-head .lede { max-width: 640px; }
 .shop-closed { margin-top: 1.5rem; }
+.shop-how { list-style: none; counter-reset: how; margin: 2rem 0 0; padding: 0; display: grid; gap: .55rem; max-width: 640px; color: var(--soft); }
+.shop-how li { counter-increment: how; position: relative; padding-left: 1.6rem; }
+.shop-how li::before { content: counter(how); position: absolute; left: 0; top: .2rem; color: var(--accent); font-size: .8rem; }
+.shop-how b { color: var(--fg); font-weight: 500; }
 .shop-hint { margin-bottom: 1rem; }
 .shop-pick { padding-bottom: 9rem; }
 .shop-wall figure { cursor: pointer; }
@@ -646,6 +650,12 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   background: rgba(8,8,8,.92);
 }
 .lightbox .lb-story:hover { border-color: #d8b46a; }
+.lb-buy {
+  position: absolute; bottom: 1.25rem; left: 1.5rem; z-index: 2; font-family: var(--sans); font-size: .72rem; letter-spacing: .2em;
+  text-transform: uppercase; padding: .55rem 1.3rem; border: 1px solid rgba(216,180,106,.6); color: #d8b46a; background: rgba(8,8,8,.92);
+}
+.lb-buy:hover { background: #d8b46a; color: #111; }
+.lb-buy[hidden] { display: none; }
 .lightbox .lb-story[hidden] { display: none; }
 .lb-text { display: none; color: #d6d2ca; max-width: 380px; max-height: 80vh; overflow-y: auto; padding-right: .5rem; }
 .lb-text h3 { color: #fff; font-size: 1.9rem; margin-bottom: .35rem; }
@@ -723,6 +733,8 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
   .lightbox.story-on.has-story .lb-prev, .lightbox.story-on.has-story .lb-next { position: fixed; width: 1.25rem; }
   .lightbox.story-on.has-story .lb-close, .lightbox.story-on.has-story .lb-story, .lightbox.story-on.has-story .lb-album, .lightbox.story-on.has-story .lb-nav { position: fixed; }
   .lb-album { top: 1.2rem; left: 1.1rem; font-size: .95rem; }
+  .lb-buy { top: 3.4rem; bottom: auto; left: 1.1rem; padding: .45rem .95rem; font-size: .66rem; }
+  .lightbox.story-on.has-story .lb-buy { display: none; }
   .bar-track { padding-inline: 1rem; }
   .album-bar { margin-top: 1.5rem; }
   .album-nav a:first-child, .album-nav a:last-child { font-size: .7rem; }
@@ -737,3 +749,4 @@ h3.sub { font-size: 1.9rem; margin: 4rem 0 1.25rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+.lede a { color: var(--accent); border-bottom: 1px solid currentColor; }

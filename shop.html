@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop — Aúpa</title>
   <meta name="robots" content="noindex, nofollow"><!-- hidden from search until launch: see README -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo='; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:type" content="website">
@@ -27,7 +27,12 @@
     <section class="page-head wide">
       <p class="eyebrow">Shop</p>
       <h1>Buy my photos.</h1>
-      <p class="lede">Prints or digital copies of any photo in my Image Bank. Prints from ₹1,000. Pick up to three, tell me a little about you, and I'll write back.</p>
+      <p class="lede">Prints or digital copies of any photo in my Image Bank.</p>
+      <ol class="shop-how">
+        <li><b>Pick</b> up to three photos.</li>
+        <li><b>Choose</b> a print size (Small ₹1,000 · A4 ₹2,000 · A3 ₹3,500), something custom, or a digital file.</li>
+        <li><b>I email you</b> to confirm everything. Nothing is paid on this site.</li>
+      </ol>
       <p><button type="button" class="btn shop-start" id="shop-start">Buy my photos</button></p>
       <p class="meta shop-closed" id="shop-closed" hidden>Requests open soon.</p>
     </section>
