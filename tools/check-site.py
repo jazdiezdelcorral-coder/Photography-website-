@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # Websites the site may load things from or post a form to. Anything else fails the check.
-ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "api.resend.com", "resend.com", "www.cloudflare.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com"}
+ALLOWED_HOSTS = {"aupazalba.com", "www.aupazalba.com", "api.resend.com", "resend.com", "www.cloudflare.com", "wa.me", "instagram.com", "www.instagram.com", "docs.github.com", "accounts.google.com", "oauth2.googleapis.com", "myaccount.google.com", "policies.google.com"}
 # Allowed for now with a warning: sample photos until real ones replace them.
 TEMPORARY_HOSTS = {"picsum.photos"}
 # Addresses that are only written in comments or as examples, not loaded.
@@ -127,7 +127,7 @@ def check_headers():
         if needed not in text:
             errors.append(f"_headers: the {needed} setting is missing")
     for line in text.splitlines():
-        if line.strip() and not line.startswith("#") and not line.startswith("/") and not re.match(r"^  [A-Za-z-]+: \S", line):
+        if line.strip() and not line.startswith("#") and not line.startswith("/") and not re.match(r"^  ([A-Za-z-]+: \S|! [A-Za-z-]+$)", line):
             errors.append(f"_headers: this line isn't in the right shape: {line[:60]}")
     if "X-Robots-Tag: noindex" in text:
         warnings.append("_headers: still hidden from Google (remove X-Robots-Tag on launch day)")

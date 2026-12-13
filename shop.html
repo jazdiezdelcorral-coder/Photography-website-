@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop — Aúpa</title>
   <meta name="robots" content="noindex, nofollow"><!-- hidden from search until launch: see README -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo='; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo=' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:type" content="website">
@@ -27,7 +27,7 @@
     <section class="page-head wide">
       <p class="eyebrow">Shop</p>
       <h1>Buy my photos.</h1>
-      <p class="lede">Prints of any photo in my Image Bank, from ₹2,000 to ₹5,000 depending on size and frame. Pick up to three, tell me a little about you, and I'll write back.</p>
+      <p class="lede">Prints or digital copies of any photo in my Image Bank. Prints from ₹1,000. Pick up to three, tell me a little about you, and I'll write back.</p>
       <p><button type="button" class="btn shop-start" id="shop-start">Buy my photos</button></p>
       <p class="meta shop-closed" id="shop-closed" hidden>Requests open soon.</p>
     </section>
@@ -45,19 +45,40 @@
       </div>
     </section>
 
-    <!-- Step 2: a few details -->
+    <!-- Step 2: sign in, choose print or digital, a few details -->
     <section class="section shop-details" id="shop-details" hidden>
       <p class="eyebrow">Your request</p>
-      <div class="shop-chosen" id="shop-chosen"></div>
       <form class="contact-form shop-form" id="shop-form" novalidate>
-        <div class="row">
-          <label>Name <input name="name" id="shop-name" maxlength="80" autocomplete="name" required></label>
-          <label>Age <input name="age" id="shop-age" inputmode="numeric" maxlength="3" required></label>
+        <div class="shop-step" id="shop-signin" hidden>
+          <h2 class="shop-h">Sign in with Google</h2>
+          <details class="shop-why">
+            <summary>Why?</summary>
+            <p>So I know it's really you. When you send this, I get a message in my Gmail from your address, so we can talk directly: any questions you have about your print, or any I have for you.</p>
+          </details>
+          <div class="shop-google" id="shop-google"></div>
+          <p class="shop-who" id="shop-who" hidden></p>
         </div>
-        <label>Email <input name="email" id="shop-email" type="email" maxlength="254" autocomplete="email" required></label>
-        <label>What do you like about it? <textarea name="why" id="shop-why" rows="4" maxlength="2000" required></textarea></label>
-        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-        <p class="shop-note">No payment now. I'll email you about size, frame and price.</p>
+
+        <div class="shop-step">
+          <h2 class="shop-h">Print or digital?</h2>
+          <div class="shop-items" id="shop-items"></div>
+          <p class="shop-total" id="shop-total" aria-live="polite"></p>
+        </div>
+
+        <div class="shop-step">
+          <h2 class="shop-h">About you</h2>
+          <div class="row">
+            <label>Name <input name="name" id="shop-name" maxlength="80" autocomplete="name" required></label>
+            <label>Age <input name="age" id="shop-age" inputmode="numeric" maxlength="3" required></label>
+          </div>
+          <label id="shop-email-label">Email <input name="email" id="shop-email" type="email" maxlength="254" autocomplete="email" required></label>
+          <label>What do you like about it? <textarea name="why" id="shop-why" rows="3" maxlength="2000" required></textarea></label>
+          <label id="shop-custom-label">Anything else? <span class="shop-optional">A size, frame or paper that isn't listed, or any question</span>
+            <textarea name="custom" id="shop-custom" rows="3" maxlength="2000"></textarea></label>
+          <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <p class="shop-note">No payment now. I'll email you to confirm everything first.</p>
         <div class="shop-actions">
           <button type="button" class="shop-link" id="shop-back">Back to photos</button>
           <button type="submit" class="btn" id="shop-send">Send request</button>
@@ -69,7 +90,7 @@
     <!-- Step 3: thank you -->
     <section class="section shop-done" id="shop-done" hidden>
       <h2 id="shop-thanks">Thank you.</h2>
-      <p class="lede">I've got your request and will email you soon about size, frame and price.</p>
+      <p class="lede">I've got your request and will email you soon.</p>
       <p><a class="expo-more" href="bank.html">Back to the Image Bank <span aria-hidden="true">→</span></a></p>
     </section>
 
