@@ -119,12 +119,19 @@
   $("#shop-more").addEventListener("click", () => pick.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   // ----- step 2: sign in, print or digital, details -----
-  // Prices live here and in worker.js (SHOP_SIZES): change both together.
+  // Prices live here and in worker.js (SHOP_SIZES, SHOP_FRAMES): change both together.
   const SIZES = [
-    { id: "small", label: "Small", note: "13 × 18 cm", price: 1000 },
+    { id: "small", label: "Small", note: "A5, 15 × 21 cm", price: 1000 },
     { id: "a4", label: "A4", note: "21 × 30 cm", price: 2000 },
     { id: "a3", label: "A3", note: "30 × 42 cm", price: 3500 },
     { id: "custom", label: "Customisable", note: "your way" },
+  ];
+  // Framed (under Customisable): the print plus a frame. "add" is what the frame adds on top of the print.
+  const FRAMES = [
+    { id: "small", label: "Small", price: 1900, add: 900 },
+    { id: "a4", label: "A4", price: 3500, add: 1500 },
+    { id: "a3", label: "A3", price: 6000, add: 2500 },
+    { id: "other", label: "Something else" },
   ];
   const rupees = n => "₹" + n.toLocaleString("en-IN");
   const choice = {};  // photo src -> { kind: "print" | "digital", size }
@@ -142,8 +149,12 @@
           ${c.kind === "print" ? `<div class="chips sizes">${SIZES.map(z => radio("size", z.id, z.label, c.size === z.id,
             ` <span>${z.price ? rupees(z.price) : esc(z.note)}</span>`)).join("")}</div>
             ${c.size && c.size !== "custom" ? `<p class="shop-item-note">${esc(SIZES.find(z => z.id === c.size).note)}, printed by me</p>` : ""}
-            ${c.size === "custom" ? `<div class="shop-custom-tip"><p>If there's a size, frame or paper you'd like that isn't here, or a different way you'd like it printed, tell me in the box below.</p>
-              <button type="button" class="shop-link" data-below>Write it below <span aria-hidden="true">↓</span></button></div>` : ""}`
+            ${c.size === "custom" ? `<div class="shop-custom-tip">
+              <p class="shop-frame-h">Framed</p>
+              <div class="chips sizes">${FRAMES.map(f => radio("frame", f.id, f.label, c.frame === f.id, f.price ? ` <span>${rupees(f.price)}</span>` : "")).join("")}</div>
+              <p class="shop-item-note">Wooden frame, glass and a white border. The frame adds ${FRAMES.filter(f => f.add).map(f => `${f.label} +${rupees(f.add)}`).join(" · ")} to the print.</p>
+              ${c.frame === "other" || !c.frame ? `<p>If there's a size, frame or paper you'd like that isn't here, or a different way you'd like it printed, tell me in the box below.</p>
+              <button type="button" class="shop-link" data-below>Write it below <span aria-hidden="true">↓</span></button>` : ""}</div>` : ""}`
           : `<p class="shop-item-note">A high-resolution file, sent by email. I'll tell you the price.</p>`}
         </div>
       </div>`;
@@ -153,17 +164,21 @@
   function total() {
     let sum = 0, open = false;
     chosen.forEach(src => {
-      const c = choice[src], z = SIZES.find(x => x.id === c.size);
-      if (c.kind === "print" && z && z.price) sum += z.price; else if (c.kind === "digital" || c.size === "custom") open = true;
+      const c = choice[src], z = SIZES.find(x => x.id === c.size), f = FRAMES.find(x => x.id === c.frame);
+      if (c.kind === "print" && z && z.price) sum += z.price;
+      else if (c.kind === "print" && c.size === "custom" && f && f.price) sum += f.price;
+      else if (c.kind === "digital" || c.size === "custom") open = true;
     });
-    $("#shop-total").textContent = sum ? `Prints: ${rupees(sum)}${open ? " + the rest to talk about" : ""}` : open ? "Price: we'll talk about it" : "";
-    const custom = chosen.some(src => choice[src].kind === "print" && choice[src].size === "custom");
+    $("#shop-total").textContent = sum ? `Total: ${rupees(sum)}${open ? " + the rest to talk about" : ""} + delivery (₹100 in Kolkata, ₹200 elsewhere in India)`
+      : open ? "Price: we'll talk about it." : "";
+    const custom = chosen.some(src => choice[src].kind === "print" && choice[src].size === "custom" && choice[src].frame !== "small" && choice[src].frame !== "a4" && choice[src].frame !== "a3");
     $("#shop-custom-label").classList.toggle("wanted", custom);
   }
   items.addEventListener("change", e => {
     const r = e.target, src = r.closest(".shop-item").dataset.src;
     if (r.name.startsWith("kind-")) choice[src] = { kind: r.value, size: "" };
-    else choice[src].size = r.value;
+    else if (r.name.startsWith("frame-")) choice[src].frame = r.value;
+    else { choice[src].size = r.value; choice[src].frame = ""; }
     drawItems();
   });
   items.addEventListener("click", e => {
@@ -187,11 +202,12 @@
     e.preventDefault();
     const data = {
       name: form.name.value.trim(), email: form.email.value.trim(), age: form.age.value.trim(), why: form.why.value.trim(), custom: customBox.value.trim(),
-      website: form.website.value, items: chosen.map(src => ({ photo: name(src), kind: choice[src].kind, size: choice[src].size })),
+      website: form.website.value, items: chosen.map(src => ({ photo: name(src), kind: choice[src].kind, size: choice[src].size, frame: choice[src].frame || "" })),
     };
-    const needsCustom = data.items.some(x => x.kind === "print" && x.size === "custom");
+    const needsCustom = data.items.some(x => x.kind === "print" && x.size === "custom" && x.frame === "other");
     const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? "Please write your email, so I can reply."
       : data.items.some(x => x.kind === "print" && !x.size) ? "Choose a print size for each photo."
+      : data.items.some(x => x.kind === "print" && x.size === "custom" && !x.frame) ? "You chose Customisable: pick a framed size, or Something else."
       : !data.name ? "Please write your name."
       : !/^\d{1,3}$/.test(data.age) || +data.age < 1 || +data.age > 120 ? "Please write your age as a number."
       : !data.why ? "Tell me a little about what you like in the photo."

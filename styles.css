@@ -293,6 +293,8 @@ body[data-page="walks"] .page-head .lede + .lede { margin-top: .9rem; }
 .shop-item-note { color: var(--muted); font-size: .82rem; }
 .shop-custom-tip { border-left: 2px solid var(--accent); padding: .2rem 0 .2rem .9rem; color: var(--soft); font-size: .9rem; max-width: 56ch; }
 .shop-custom-tip .shop-link { margin-top: .4rem; color: var(--accent); }
+.shop-custom-tip { display: grid; gap: .6rem; }
+.shop-frame-h { color: var(--fg); font-size: .78rem; letter-spacing: .15em; text-transform: uppercase; }
 .shop-total { color: var(--fg); font-size: .95rem; min-height: 1.2em; }
 .shop-optional { text-transform: none; letter-spacing: 0; font-size: .8rem; color: var(--muted); }
 #shop-custom-label.wanted { color: var(--accent); }
