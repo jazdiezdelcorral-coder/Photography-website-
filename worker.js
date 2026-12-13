@@ -320,8 +320,10 @@ function mailShell(env, url, inner, footer = "", label = letterName(env)) {
 // about it, their email and an optional note. Nothing is stored: it becomes one email to Aúpa
 // (DESK_EMAIL), and "Reply" goes straight to the buyer.
 const SHOP_MAX = 3;
-// Same prices as shop.js (SIZES): change both together.
-const SHOP_SIZES = { small: "Small print (13 × 18 cm), ₹1,000", a4: "A4 print (21 × 30 cm), ₹2,000", a3: "A3 print (30 × 42 cm), ₹3,500", custom: "Print, customisable (see the note)" };
+// Same prices as shop.js (SIZES, FRAMES): change both together.
+const SHOP_SIZES = { small: "Small print (A5, 15 × 21 cm), ₹1,000", a4: "A4 print (21 × 30 cm), ₹2,000", a3: "A3 print (30 × 42 cm), ₹3,500", custom: "Print, customisable (see the note)" };
+const SHOP_FRAMES = { small: "Small print (A5), framed, ₹1,900 (₹1,000 + frame ₹900)", a4: "A4 print, framed, ₹3,500 (₹2,000 + frame ₹1,500)",
+  a3: "A3 print, framed, ₹6,000 (₹3,500 + frame ₹2,500)", other: "Print, customisable (see the note)" };
 async function printRequest(request, env, url) {
   if (!sameOrigin(request, url)) return json({ error: "origin" }, 403);
   if (!isOpen(env)) return json({ error: "not_open" }, 503);
@@ -335,14 +337,16 @@ async function printRequest(request, env, url) {
   const why = clean(d.why, 2000);
   const custom = clean(d.custom, 2000);
   const items = Array.isArray(d.items) ? d.items.slice(0, SHOP_MAX + 1).map(x => ({
-    photo: String(x && x.photo || ""), kind: x && x.kind === "digital" ? "digital" : "print", size: String(x && x.size || ""),
+    photo: String(x && x.photo || ""), kind: x && x.kind === "digital" ? "digital" : "print", size: String(x && x.size || ""), frame: String(x && x.frame || ""),
   })) : [];
   if (!name) return json({ error: "name" }, 400);
   if (!Number.isInteger(age) || age < 1 || age > 120) return json({ error: "age" }, 400);
   if (!why) return json({ error: "why" }, 400);
   if (!items.length || items.length > SHOP_MAX || new Set(items.map(x => x.photo)).size !== items.length
-    || !items.every(x => /^[a-z0-9-]{1,80}\.jpg$/.test(x.photo) && (x.kind === "digital" || SHOP_SIZES[x.size]))) return json({ error: "photos" }, 400);
-  const isCustom = items.some(x => x.kind === "print" && x.size === "custom");
+    || !items.every(x => /^[a-z0-9-]{1,80}\.jpg$/.test(x.photo) && (x.kind === "digital"
+      || (SHOP_SIZES[x.size] && (x.size !== "custom" || SHOP_FRAMES[x.frame]))))) return json({ error: "photos" }, 400);
+  const isCustom = items.some(x => x.kind === "print" && x.size === "custom" && x.frame === "other");
+  const framed = items.some(x => x.kind === "print" && x.size === "custom" && x.frame !== "other");
   if (isCustom && !custom) return json({ error: "custom" }, 400);
   // Only real photos on the site (their small copy must exist)
   for (const x of items) {
@@ -360,25 +364,25 @@ async function printRequest(request, env, url) {
   const site = siteUrl(env, url);
   const one = items.length === 1;
   const who = `${name}, ${age}`;
-  const what = x => x.kind === "digital" ? "Digital file (price to agree)" : SHOP_SIZES[x.size];
+  const what = x => x.kind === "digital" ? "Digital file (price to agree)" : x.size === "custom" ? SHOP_FRAMES[x.frame] : SHOP_SIZES[x.size];
   const rows = items.map(x => `<tr><td style="padding:0 14px 12px 0;vertical-align:top;width:96px">
       <a href="${site}/images/${x.photo}"><img src="${site}/images/s/${x.photo}" width="96" height="96" alt="${esc(x.photo)}" style="display:block;width:96px;height:96px;object-fit:cover;border:0"></a></td>
       <td style="padding:0 0 12px;vertical-align:top;font-family:Arial,sans-serif;font-size:14px;color:#333"><strong>${esc(what(x))}</strong><br><span style="font-size:12px;color:#888">${esc(x.photo)}</span></td></tr>`).join("");
   const label = (t) => `<p style="margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7d5a17">${t}</p>`;
   const first = esc(name.split(" ")[0]);
   const html = mailShell(env, url, `
-    <p style="margin:0 0 18px"><strong>${esc(who)}</strong>, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", <strong>customisable</strong>" : ""}.</p>
+    <p style="margin:0 0 18px"><strong>${esc(who)}</strong>, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", <strong>customisable</strong>" : framed ? ", <strong>framed</strong>" : ""}.</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px">${rows}</table>
     ${label("Wants it because")}
     <p style="margin:0 0 22px;white-space:pre-wrap">${esc(why)}</p>
     ${custom ? `${label(isCustom ? "Customisable: what they'd like" : "Also says")}<p style="margin:0 0 22px;white-space:pre-wrap">${esc(custom)}</p>` : ""}
     <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a><br>Press Reply to write to ${first}.</p>`,
     "Sent from the Shop page on your website. No payment was taken.", "Aúpa · Shop");
-  const text = `${who}, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", customisable" : ""}:\n\n` +
+  const text = `${who}, wants ${one ? "this photo" : `these ${items.length} photos`} from your image bank${isCustom ? ", customisable" : framed ? ", framed" : ""}:\n\n` +
     items.map(x => `${x.photo}: ${what(x)}\n${site}/images/${x.photo}`).join("\n\n") +
     `\n\nWants it because:\n${why}\n` + (custom ? `\n${isCustom ? "Customisable: what they'd like" : "Also says"}:\n${custom}\n` : "") +
     `\nEmail: ${email}. Press Reply to write to them.`;
-  const subject = `${who}, wants ${one ? "a photo" : `${items.length} photos`}${isCustom ? " (customisable)" : ""}`.replace(/[\r\n]/g, " ");
+  const subject = `${who}, wants ${one ? "a photo" : `${items.length} photos`}${isCustom ? " (customisable)" : framed ? " (framed)" : ""}`.replace(/[\r\n]/g, " ");
   await sendEmails(env, [{ to: env.DESK_EMAIL, reply_to: email, subject, html, text }]);
   return json({ ok: true });
 }
