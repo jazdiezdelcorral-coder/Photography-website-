@@ -44,3 +44,9 @@ your phone → "Send to everyone" → type SEND.
 
 **Never** put the key or password in this repository, a chat or a screenshot. If one leaks: delete it in Resend
 (or change the password in Cloudflare) and make a new one.
+
+## Shop: print requests
+- The Shop page lets people pick up to 3 photos from the Image Bank, then fill in name, age, email and what they like about it.
+- It sends you one email ("Peter, 51, wants to buy a print") with small copies of the photos. Press Reply to write back to them.
+- Nothing is stored and no payment is taken. It uses the same Resend key and DESK_EMAIL as the letter.
+- Limits: 5 requests an hour from one connection, 40 a day in total.
