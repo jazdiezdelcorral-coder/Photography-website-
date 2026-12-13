@@ -40,6 +40,12 @@ export default {
         if (p.startsWith("/api/desk/")) return desk(request, env, url);
         return page("Not found", "<p>This link doesn't exist.</p>", 404);
       }
+      if (p.startsWith("/api/shop/")) {
+        if (p === "/api/shop/status") return json({ open: isOpen(env) });
+        await ensureSchema(env);
+        if (p === "/api/shop/request" && request.method === "POST") return printRequest(request, env, url);
+        return json({ error: "not_found" }, 404);
+      }
     } catch (e) {
       console.error(e && e.stack || e);
       if (p.startsWith("/api/")) return json({ error: "server" }, 500);
@@ -299,20 +305,72 @@ function letterEmail(env, url, l, to, unsubToken) {
   };
 }
 
-function mailShell(env, url, inner, footer = "") {
+function mailShell(env, url, inner, footer = "", label = letterName(env)) {
   const site = siteUrl(env, url);
   return `<!DOCTYPE html><html><body style="margin:0;background:#f3efe7;padding:24px 12px">
   <div style="max-width:560px;margin:0 auto;background:#fff;padding:28px 24px;border-radius:6px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#1a1a1a">
-  <p style="margin:0 0 20px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7d5a17"><a href="${site}" style="color:#7d5a17;text-decoration:none">${esc(letterName(env))}</a></p>
+  <p style="margin:0 0 20px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7d5a17"><a href="${site}" style="color:#7d5a17;text-decoration:none">${esc(label)}</a></p>
   ${inner}
   ${footer ? `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #eee;font-family:Arial,sans-serif;font-size:12px;color:#888">${footer}</p>` : ""}
   </div></body></html>`;
 }
 
+// ---------- Shop: someone asks to buy a print ----------
+// The Shop page sends up to 3 photo names plus name, age, email and what they like about it.
+// Nothing is stored: it becomes one email to Aúpa (DESK_EMAIL), and "Reply" goes straight to the buyer.
+const SHOP_MAX = 3;
+async function printRequest(request, env, url) {
+  if (!sameOrigin(request, url)) return json({ error: "origin" }, 403);
+  if (!isOpen(env)) return json({ error: "not_open" }, 503);
+  let d;
+  try { d = await request.json(); } catch { return json({ error: "bad" }, 400); }
+  if (!d || typeof d !== "object") return json({ error: "bad" }, 400);
+  if (d.website) return json({ ok: true }); // honeypot
+  const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
+  const name = clean(d.name, 80).replace(/\s+/g, " ");
+  const age = Number(clean(d.age, 3));
+  const email = clean(d.email, 254).toLowerCase();
+  const why = clean(d.why, 2000);
+  const photos = Array.isArray(d.photos) ? [...new Set(d.photos.map(String))] : [];
+  if (!name) return json({ error: "name" }, 400);
+  if (!Number.isInteger(age) || age < 1 || age > 120) return json({ error: "age" }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
+  if (!why) return json({ error: "why" }, 400);
+  if (!photos.length || photos.length > SHOP_MAX || !photos.every(f => /^[a-z0-9-]{1,80}\.jpg$/.test(f))) return json({ error: "photos" }, 400);
+  // Only real photos on the site (their small copy must exist)
+  for (const f of photos) {
+    const r = await env.ASSETS.fetch(new Request(`${url.origin}/images/s/${f}`, { method: "HEAD" }));
+    if (!r.ok) return json({ error: "photos" }, 400);
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "?";
+  if (!(await allow(env, "shop-ip:" + await fingerprint(env, ip), 5, 3600000))) return json({ error: "slow" }, 429);
+  if (!(await allow(env, "shop-em:" + await fingerprint(env, email), 5, DAY))) return json({ error: "slow" }, 429);
+  if (!(await allow(env, "shop-mails", 40, DAY))) return json({ error: "slow" }, 429);
+
+  const site = siteUrl(env, url);
+  const one = photos.length === 1;
+  const who = `${name}, ${age}`;
+  const thumbs = photos.map(f => `<td style="padding:0 8px 0 0;vertical-align:top">
+      <a href="${site}/images/${f}"><img src="${site}/images/s/${f}" width="110" height="110" alt="${esc(f)}" style="display:block;width:110px;height:110px;object-fit:cover;border:0"></a>
+      <div style="font-family:Arial,sans-serif;font-size:11px;color:#888;padding-top:4px">${esc(f)}</div></td>`).join("");
+  const html = mailShell(env, url, `
+    <p style="margin:0 0 18px"><strong>${esc(who)}</strong>, wants to buy ${one ? "this photo" : `these ${photos.length} photos`} from your image bank.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr>${thumbs}</tr></table>
+    <p style="margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7d5a17">Wants it because</p>
+    <p style="margin:0 0 22px;white-space:pre-wrap">${esc(why)}</p>
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:14px;color:#444">Email: <a href="mailto:${esc(email)}" style="color:#7d5a17">${esc(email)}</a><br>Press Reply to write to ${esc(name.split(" ")[0])}.</p>`,
+    "Sent from the Shop page on your website. No payment was taken.", "Aúpa · Shop");
+  const text = `${who}, wants to buy ${one ? "this photo" : `these ${photos.length} photos`} from your image bank:\n\n` +
+    photos.map(f => `${f}: ${site}/images/${f}`).join("\n") +
+    `\n\nWants it because:\n${why}\n\nEmail: ${email} (press Reply to write to them)`;
+  await sendEmails(env, [{ to: env.DESK_EMAIL, reply_to: email, subject: `${who}, wants to buy a print`.replace(/[\r\n]/g, " "), html, text }]);
+  return json({ ok: true });
+}
+
 // ---------- sending (Resend) ----------
 async function sendEmails(env, emails, idempotencyKey, prefix = "") {
   const from = env.LETTER_FROM || "Aúpa <letter@aupazalba.com>";
-  const payload = emails.map(e => ({ from, to: [e.to], reply_to: env.DESK_EMAIL, subject: prefix + e.subject, html: e.html, text: e.text, headers: e.headers }));
+  const payload = emails.map(e => ({ from, to: [e.to], reply_to: e.reply_to || env.DESK_EMAIL, subject: prefix + e.subject, html: e.html, text: e.text, headers: e.headers }));
   const headers = { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" };
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails/batch", { method: "POST", headers, body: JSON.stringify(payload) });

@@ -9,7 +9,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Shop · Aúpa">
+  <meta property="og:title" content="Buy a print · Aúpa">
   <meta property="og:description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:url" content="https://aupazalba.com/shop">
   <meta property="og:image" content="https://aupazalba.com/images/trains-01.jpg">
@@ -23,16 +23,67 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header"></header>
 
-  <main id="main" class="page">
-    <section class="page-head">
+  <main id="main" class="page shop-page">
+    <section class="page-head wide">
       <p class="eyebrow">Shop</p>
-      <h1>Buy my stuff.</h1>
-      <p class="lede">Prints of my photos, and more.</p>
-      <p class="soon">Coming soon</p>
+      <h1>Buy my photos.</h1>
+      <p class="lede">Prints of any photo in my Image Bank, from ₹2,000 to ₹5,000 depending on size and frame. Pick up to three, tell me a little about you, and I'll write back.</p>
+      <p><button type="button" class="btn shop-start" id="shop-start">Buy my photos</button></p>
+      <p class="meta shop-closed" id="shop-closed" hidden>Requests open soon.</p>
     </section>
+
+    <!-- Step 1: pick photos (opens when "Buy my photos" is pressed) -->
+    <section class="section expo-section bank shop-pick" id="shop-pick" hidden>
+      <aside class="bank-side">
+        <button type="button" class="bank-filter-toggle" id="shop-filter-toggle" aria-expanded="false" aria-controls="shop-filter-list">Filter</button>
+        <p class="bank-side-title">Filter</p>
+        <ul class="bank-filter-list" id="shop-filter-list"></ul>
+      </aside>
+      <div>
+        <p class="meta shop-hint" id="shop-count"></p>
+        <div class="wall shop-wall" id="shop-photos"></div>
+      </div>
+    </section>
+
+    <!-- Step 2: a few details -->
+    <section class="section shop-details" id="shop-details" hidden>
+      <p class="eyebrow">Your request</p>
+      <div class="shop-chosen" id="shop-chosen"></div>
+      <form class="contact-form shop-form" id="shop-form" novalidate>
+        <div class="row">
+          <label>Name <input name="name" id="shop-name" maxlength="80" autocomplete="name" required></label>
+          <label>Age <input name="age" id="shop-age" inputmode="numeric" maxlength="3" required></label>
+        </div>
+        <label>Email <input name="email" id="shop-email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>What do you like about it? <textarea name="why" id="shop-why" rows="4" maxlength="2000" required></textarea></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="shop-note">No payment now. I'll email you about size, frame and price.</p>
+        <div class="shop-actions">
+          <button type="button" class="shop-link" id="shop-back">Back to photos</button>
+          <button type="submit" class="btn" id="shop-send">Send request</button>
+        </div>
+        <p class="shop-msg" id="shop-msg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Step 3: thank you -->
+    <section class="section shop-done" id="shop-done" hidden>
+      <h2 id="shop-thanks">Thank you.</h2>
+      <p class="lede">I've got your request and will email you soon about size, frame and price.</p>
+      <p><a class="expo-more" href="bank.html">Back to the Image Bank <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <!-- Appears once a photo is chosen -->
+    <div class="shop-bar" id="shop-bar" hidden>
+      <div class="shop-bar-thumbs" id="shop-bar-thumbs"></div>
+      <p class="shop-bar-count" id="shop-bar-count" aria-live="polite"></p>
+      <button type="button" class="shop-link" id="shop-more">Select more</button>
+      <button type="button" class="btn small" id="shop-confirm">Confirm</button>
+    </div>
   </main>
   <footer class="site-footer"></footer>
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script src="shop.js"></script>
 </body>
 </html>

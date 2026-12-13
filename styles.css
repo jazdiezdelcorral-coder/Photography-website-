@@ -219,6 +219,66 @@ body[data-page="home"] .site-header:not(.scrolled) .logo { opacity: 0; pointer-e
 .bank-filter-list button.current .n { color: var(--accent); }
 .bank .wall { --row: 170px; --gap: 6px; }
 .portfolio .wall { --row: 260px; --gap: 8px; }
+/* Shop: ask to buy a print (shop.js) */
+.shop-page [hidden] { display: none !important; }
+.shop-pick, .shop-details, .shop-done { scroll-margin-top: calc(var(--hh, 84px) + 1rem); }
+.shop-page .page-head .btn { margin-top: 2rem; }
+.shop-page .page-head .lede { max-width: 640px; }
+.shop-closed { margin-top: 1.5rem; }
+.shop-hint { margin-bottom: 1rem; }
+.shop-pick { padding-bottom: 9rem; }
+.shop-wall figure { cursor: pointer; }
+.shop-wall figure img { transition: opacity .25s; }
+.shop-wall figure::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 0 var(--accent); transition: box-shadow .2s; pointer-events: none; }
+.shop-wall figure.picked::after { box-shadow: inset 0 0 0 2px var(--accent); }
+.shop-wall figure.picked img { opacity: .82; }
+.shop-wall figure:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.pick-mark {
+  position: absolute; top: .5rem; right: .5rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: .75rem; color: var(--accent-ink); background: var(--accent);
+  opacity: 0; transform: scale(.7); transition: opacity .2s, transform .2s;
+}
+.picked .pick-mark { opacity: 1; transform: none; }
+@media (hover: hover) { .shop-wall.full figure:not(.picked):hover img { opacity: .6; } }
+.shop-bar {
+  position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 40; display: flex; align-items: center; gap: 1rem;
+  padding: .6rem .6rem .6rem .75rem; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0,0,0,.35);
+  animation: shop-in .25s ease-out;
+}
+.shop-bar-thumbs { display: flex; gap: .35rem; }
+.shop-bar-thumbs button { padding: 0; border: 0; background: none; cursor: pointer; }
+.shop-bar-thumbs img { display: block; width: 2.25rem; height: 2.25rem; object-fit: cover; }
+.shop-bar-count { color: var(--soft); font-size: .8rem; letter-spacing: .05em; white-space: nowrap; }
+.shop-bar.nudge .shop-bar-count { color: var(--accent); }
+.shop-link {
+  background: none; border: 0; padding: .3rem 0; color: var(--soft); font: inherit; font-size: .72rem; letter-spacing: .15em;
+  text-transform: uppercase; cursor: pointer; border-bottom: 1px solid transparent; white-space: nowrap;
+}
+.shop-link:hover { color: var(--fg); border-bottom-color: var(--soft); }
+@keyframes shop-in { from { opacity: 0; transform: translateY(8px); } }
+.shop-details, .shop-done { max-width: 1600px; }
+.shop-done .lede { margin-bottom: 1rem; }
+.shop-chosen { display: flex; align-items: end; gap: .6rem; margin: .25rem 0 2rem; }
+.shop-chosen figure { margin: 0; }
+.shop-chosen img { display: block; width: 88px; height: 88px; object-fit: cover; }
+.shop-chosen .meta { margin-left: .5rem; }
+.shop-form label { min-width: 0; }
+.shop-form input, .shop-form textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.shop-note { color: var(--muted); font-size: .85rem; }
+.shop-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.shop-form .btn:disabled { opacity: .5; cursor: wait; }
+.shop-msg { color: var(--accent); font-size: .85rem; min-height: 1.2em; }
+.shop-done h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
+@media (max-width: 760px) {
+  .shop-bar { left: 1rem; right: 1rem; bottom: 1rem; gap: .75rem; }
+  .shop-bar-count { margin-right: auto; }
+  .shop-bar-thumbs img { width: 2rem; height: 2rem; }
+  .contact-form.shop-form .row { grid-template-columns: 1fr 6rem; }
+  .shop-chosen img { width: 72px; height: 72px; }
+}
+@media (max-width: 400px) { .shop-bar-thumbs { display: none; } }
+@media (prefers-reduced-motion: reduce) { .shop-bar { animation: none; } }
+
 /* Home page sections: Portfolio, Collections, Image Bank, Photo Walks */
 .home-block + .home-block { border-top: 1px solid var(--line); }
 .home-head { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: .25rem 1.25rem; margin-bottom: 2.25rem; }
