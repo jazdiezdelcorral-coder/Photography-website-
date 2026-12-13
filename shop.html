@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop — Aúpa</title>
   <meta name="robots" content="noindex, nofollow"><!-- hidden from search until launch: see README -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo=' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://picsum.photos; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-jKLbLt0wySZ2p9erJ4RCadIIgijGE90O+/y/H4wE+oo='; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Aúpa: photographs of Kolkata's trains, taxis and streets, and honest photo walks through the city.">
   <meta property="og:type" content="website">
@@ -49,14 +49,13 @@
     <section class="section shop-details" id="shop-details" hidden>
       <p class="eyebrow">Your request</p>
       <form class="contact-form shop-form" id="shop-form" novalidate>
-        <div class="shop-step" id="shop-signin" hidden>
-          <h2 class="shop-h">Sign in with Google</h2>
+        <div class="shop-step">
+          <h2 class="shop-h">Your email</h2>
           <details class="shop-why">
             <summary>Why?</summary>
-            <p>So I know it's really you. When you send this, I get a message in my Gmail from your address, so we can talk directly: any questions you have about your print, or any I have for you.</p>
+            <p>So I can write back to you. When you send this, I get a message in my Gmail with your address, so we can talk directly: any questions you have about your print, or any I have for you.</p>
           </details>
-          <div class="shop-google" id="shop-google"></div>
-          <p class="shop-who" id="shop-who" hidden></p>
+          <label>Email <input name="email" id="shop-email" type="email" maxlength="254" autocomplete="email" required></label>
         </div>
 
         <div class="shop-step">
@@ -71,7 +70,6 @@
             <label>Name <input name="name" id="shop-name" maxlength="80" autocomplete="name" required></label>
             <label>Age <input name="age" id="shop-age" inputmode="numeric" maxlength="3" required></label>
           </div>
-          <label id="shop-email-label">Email <input name="email" id="shop-email" type="email" maxlength="254" autocomplete="email" required></label>
           <label>What do you like about it? <textarea name="why" id="shop-why" rows="3" maxlength="2000" required></textarea></label>
           <label id="shop-custom-label">Anything else? <span class="shop-optional">A size, frame or paper that isn't listed, or any question</span>
             <textarea name="custom" id="shop-custom" rows="3" maxlength="2000"></textarea></label>

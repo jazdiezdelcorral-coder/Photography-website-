@@ -268,9 +268,6 @@ body[data-page="home"] .site-header:not(.scrolled) .logo { opacity: 0; pointer-e
 .shop-why summary::after { content: " +"; }
 .shop-why[open] summary::after { content: " −"; }
 .shop-why p { color: var(--soft); max-width: 56ch; margin-top: .6rem; }
-.shop-google { min-height: 44px; }
-.shop-who { color: var(--soft); }
-.shop-who b { color: var(--fg); font-weight: 500; margin-right: .75rem; }
 .shop-items { display: grid; gap: 1.25rem; }
 .shop-item { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .shop-item > img { width: 88px; height: 88px; object-fit: cover; }
