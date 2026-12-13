@@ -29,8 +29,7 @@ if (typeof ALBUMS !== "undefined") {
 }
 
 // ---------- Header + footer (same on every page, built from SITE in data.js) ----------
-const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]]
-  .filter(([k]) => k !== "walks" || SITE.walksReady !== false || page === "walks");
+const NAV = [["photos", "photos.html", "Collections"], ["portfolio", "portfolio.html", "Portfolio"], ["bank", "bank.html", "Image Bank"], ["shop", "shop.html", "Shop"], ["walks", "walks.html", "Photo Walks"]];
 const header = $(".site-header");
 header.innerHTML = `
   <a href="index.html" class="logo">${esc(SITE.name)}</a>
@@ -80,11 +79,8 @@ $$("[data-site]").forEach(el => {
   else if (k === "email") { el.textContent = SITE.email; if (el.tagName === "A") el.href = "mailto:" + SITE.email; }
   else el.textContent = SITE[k];
 });
-// Photo Walks not ready yet: take it off the home page and the "Who's this?" box
-if (SITE.walksReady === false) $$('a[href="walks.html"]').forEach(a => {
-  const block = a.closest(".home-block");
-  if (block) block.remove(); else if (page !== "walks") a.remove();
-});
+// Photo Walks not ready yet: the page says "Coming soon", and so does the button on the home page
+if (SITE.walksReady === false) $$(".home-btn[href='walks.html']").forEach(a => (a.textContent = "Coming soon"));
 // Home: "20. Kolkata." on one line, "Always carrying a camera." under it
 const heroSub = $(".hero-top .hero-sub");
 if (heroSub) heroSub.innerHTML = esc(SITE.tagline).replace(/^(.*?\.\s.*?\.)\s+/, "$1<br>");
