@@ -171,7 +171,7 @@
       else if (c.size === "custom") open = true;
     });
     const prints = chosen.some(src => choice[src].kind === "print" && choice[src].size);
-    $("#shop-total").textContent = sum ? `Total: ${rupees(sum)}${open ? " + the rest to talk about" : ""}${prints ? " + delivery (₹100 in Kolkata, ₹200 elsewhere in India)" : ""}`
+    $("#shop-total").textContent = sum ? `Total: ${rupees(sum)}${open ? " + the rest to talk about" : ""}${prints ? " + delivery (₹300 in Kolkata; outside Kolkata, the courier's charge, which I'll confirm by email)" : ""}`
       : open ? "Price: we'll talk about it." : "";
     const custom = chosen.some(src => choice[src].kind === "print" && choice[src].size === "custom" && choice[src].frame !== "small" && choice[src].frame !== "a4" && choice[src].frame !== "a3");
     $("#shop-custom-label").classList.toggle("wanted", custom);
