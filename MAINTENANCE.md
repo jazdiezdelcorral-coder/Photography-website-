@@ -46,7 +46,7 @@ your phone → "Send to everyone" → type SEND.
 (or change the password in Cloudflare) and make a new one.
 
 ## Shop: print requests
-- The Shop page lets people pick up to 3 photos from the Image Bank. For each one they choose Print (Small A5 ₹1,000, A4 ₹2,000, A3 ₹3,500, or Customisable: framed Small ₹1,900 / A4 ₹3,500 / A3 ₹6,000, or something else) or Digital (personal use, ₹1,000; business use: price by email). Delivery ₹100 Kolkata, ₹200 rest of India. Then name, age, what they like about it, and a box for custom wishes.
+- The Shop page lets people pick up to 3 photos from the Image Bank. For each one they choose Print (Small A5 ₹1,000, A4 ₹2,000, A3 ₹3,500, or Customisable: framed Small ₹1,900 / A4 ₹3,500 / A3 ₹6,000, or something else) or Digital (personal use, ₹1,000; business use: price by email). Delivery ₹300 in Kolkata; outside Kolkata the buyer pays the courier's charge (confirmed by email). Change it in shop.js (the Total line) and shop.html (the 3 steps). Then name, age, what they like about it, and a box for custom wishes.
 - It sends you one email ("Peter, 51, wants 3 photos (customisable)") with small copies of the photos. Press Reply to write back to them.
 - Prices: change them in shop.js (SIZES, FRAMES and the delivery line) and worker.js (SHOP_SIZES, SHOP_FRAMES), together. Also the 3 steps in shop.html.
 - Nothing is stored and no payment is taken. It uses the same Resend key and DESK_EMAIL as the letter.
