@@ -145,7 +145,7 @@
       return `<div class="shop-item" data-src="${esc(src)}">
         <img src="${esc(tiny(src))}" alt="">
         <div class="shop-item-opts">
-          <div class="chips">${radio("kind", "print", "Print", c.kind === "print")}${radio("kind", "digital", "Digital", c.kind === "digital")}</div>
+          <div class="chips">${radio("kind", "print", "Print", c.kind === "print")}${radio("kind", "digital", "Digital", c.kind === "digital", " <span>₹1,000</span>")}</div>
           ${c.kind === "print" ? `<div class="chips sizes">${SIZES.map(z => radio("size", z.id, z.label, c.size === z.id,
             ` <span>${z.price ? rupees(z.price) : esc(z.note)}</span>`)).join("")}</div>
             ${c.size && c.size !== "custom" ? `<p class="shop-item-note">${esc(SIZES.find(z => z.id === c.size).note)}, printed by me</p>` : ""}
@@ -155,7 +155,7 @@
               <p class="shop-item-note">Wooden frame, glass and a white border. The frame adds ${FRAMES.filter(f => f.add).map(f => `${f.label} +${rupees(f.add)}`).join(" · ")} to the print.</p>
               ${c.frame === "other" || !c.frame ? `<p>If there's a size, frame or paper you'd like that isn't here, or a different way you'd like it printed, tell me in the box below.</p>
               <button type="button" class="shop-link" data-below>Write it below <span aria-hidden="true">↓</span></button>` : ""}</div>` : ""}`
-          : `<p class="shop-item-note">A high-resolution file, sent by email. I'll tell you the price.</p>`}
+          : `<p class="shop-item-note">A high-quality file by email, for your home or phone (personal use). For business use, ask me.</p>`}
         </div>
       </div>`;
     }).join("");
@@ -165,11 +165,13 @@
     let sum = 0, open = false;
     chosen.forEach(src => {
       const c = choice[src], z = SIZES.find(x => x.id === c.size), f = FRAMES.find(x => x.id === c.frame);
-      if (c.kind === "print" && z && z.price) sum += z.price;
+      if (c.kind === "digital") sum += 1000;
+      else if (c.kind === "print" && z && z.price) sum += z.price;
       else if (c.kind === "print" && c.size === "custom" && f && f.price) sum += f.price;
-      else if (c.kind === "digital" || c.size === "custom") open = true;
+      else if (c.size === "custom") open = true;
     });
-    $("#shop-total").textContent = sum ? `Total: ${rupees(sum)}${open ? " + the rest to talk about" : ""} + delivery (₹100 in Kolkata, ₹200 elsewhere in India)`
+    const prints = chosen.some(src => choice[src].kind === "print" && choice[src].size);
+    $("#shop-total").textContent = sum ? `Total: ${rupees(sum)}${open ? " + the rest to talk about" : ""}${prints ? " + delivery (₹100 in Kolkata, ₹200 elsewhere in India)" : ""}`
       : open ? "Price: we'll talk about it." : "";
     const custom = chosen.some(src => choice[src].kind === "print" && choice[src].size === "custom" && choice[src].frame !== "small" && choice[src].frame !== "a4" && choice[src].frame !== "a3");
     $("#shop-custom-label").classList.toggle("wanted", custom);

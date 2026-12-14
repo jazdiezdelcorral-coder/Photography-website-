@@ -364,7 +364,7 @@ async function printRequest(request, env, url) {
   const site = siteUrl(env, url);
   const one = items.length === 1;
   const who = `${name}, ${age}`;
-  const what = x => x.kind === "digital" ? "Digital file (price to agree)" : x.size === "custom" ? SHOP_FRAMES[x.frame] : SHOP_SIZES[x.size];
+  const what = x => x.kind === "digital" ? "Digital file, personal use, ₹1,000" : x.size === "custom" ? SHOP_FRAMES[x.frame] : SHOP_SIZES[x.size];
   const rows = items.map(x => `<tr><td style="padding:0 14px 12px 0;vertical-align:top;width:96px">
       <a href="${site}/images/${x.photo}"><img src="${site}/images/s/${x.photo}" width="96" height="96" alt="${esc(x.photo)}" style="display:block;width:96px;height:96px;object-fit:cover;border:0"></a></td>
       <td style="padding:0 0 12px;vertical-align:top;font-family:Arial,sans-serif;font-size:14px;color:#333"><strong>${esc(what(x))}</strong><br><span style="font-size:12px;color:#888">${esc(x.photo)}</span></td></tr>`).join("");
