@@ -6,7 +6,7 @@ const pad = n => String(n).padStart(2, "0");
 // The small preview copy of a photo (images/t/…, made by tools/make-thumbs.py). Grids and strips use it;
 // the full-size photo only loads when someone opens it full screen.
 const sized = folder => src => (/^images\/[^/]+\.jpg$/.test(src || "") ? src.replace("images/", `images/${folder}/`) : src);
-const thumb = sized("t");  // 900px: photo walls and main photos
+const thumb = sized("t");  // 720px: photo walls and main photos
 const tiny = sized("s");   // 300px: small strips and pills
 // Full screen: use the 1400px copy when that is already as sharp as the screen can show
 // (phones and ordinary laptops), and the full photo only on big, sharp screens
@@ -336,9 +336,14 @@ function photoRatio(p) {
 }
 
 function buildWall(wall, photos, items) {
+  // Under a big opening photo (home), the wall waits until that photo has arrived (or 4 s at most),
+  // so on phone data the opening photo isn't sharing the connection with a dozen others.
+  const hero = document.querySelector(".hero-img");
+  const wait = hero && !(hero.complete && hero.naturalWidth);
+  const eager = hero ? 0 : 12;
   wall.innerHTML = photos.map((p, j) => `
     <figure data-i="${j}" tabindex="0" role="button" aria-label="Open ${esc(p.title || p.alt || "photo")}" style="--r:${photoRatio(p).toFixed(4)}">
-      <i></i><img src="${esc(thumb(p.src))}" data-full="${esc(p.src)}" alt="${esc(p.alt || p.title || "")}" decoding="async" ${j > 11 ? 'loading="lazy"' : ""}>
+      <i></i><img ${wait ? "data-src" : "src"}="${esc(thumb(p.src))}" data-full="${esc(p.src)}" alt="${esc(p.alt || p.title || "")}" decoding="async" ${j >= eager ? 'loading="lazy"' : ""}>
     </figure>`).join("");
 
   $$("figure", wall).forEach(fig => {
@@ -357,6 +362,13 @@ function buildWall(wall, photos, items) {
     fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
   if (peek) peek.attach($$("figure", wall), photos.map(p => p.src), true, wall);
+  if (wait) {
+    let done = false;
+    const go = () => { if (done) return; done = true; $$("img[data-src]", wall).forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };
+    hero.addEventListener("load", go, { once: true });
+    hero.addEventListener("error", go, { once: true });
+    setTimeout(go, 4000);
+  }
 }
 
 // Swipe left/right in the full-screen view on phones
