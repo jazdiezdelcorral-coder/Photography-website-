@@ -5,7 +5,7 @@
 
 For every photo in images/ it writes three smaller copies, all with no hidden data:
   images/s/<name>  300px  - tiny strips, menu pills, the row under the full-screen preview
-  images/t/<name>  900px  - photo walls and main photos
+  images/t/<name>  720px  - photo walls and main photos
   images/m/<name> 1400px  - full screen on phones
 Full-size photos are only loaded in full screen on bigger screens.
 Run it every time you add or change a photo (tools/check-site.py fails if a preview is missing).
@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-SIZES = {"s": (300, 75), "t": (900, 78), "m": (1400, 80)}
+SIZES = {"s": (300, 75), "t": (720, 74), "m": (1400, 80)}  # t was 900px/78: 41% heavier, slow on phone data
 made = 0
 for folder, (px, q) in SIZES.items():
     os.makedirs(f"images/{folder}", exist_ok=True)
